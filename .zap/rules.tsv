@@ -8,3 +8,6 @@
 10049	IGNORE	(Cacheability: informational)
 10063	IGNORE	(Permissions-Policy header: set by the host)
 90004	IGNORE	(Cross-Origin isolation headers: set by the host)
+10094	IGNORE	(Base64 disclosure: a single-file game embeds its fonts and images as base64 data URIs)
+10109	IGNORE	(Modern web application: informational, the game is a JavaScript app by design)
+90005	IGNORE	(Sec-Fetch-Dest missing: about the scanner's own requests, informational)
