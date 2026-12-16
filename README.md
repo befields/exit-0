@@ -9,7 +9,11 @@
 [![Play in your browser](https://img.shields.io/badge/play-in_your_browser-f0561d)](https://befields.github.io/arcade-remix/#play=exit-0)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 [![One HTML file](https://img.shields.io/badge/one-HTML_file-555)](dist/exit-0.html)
-[![Works offline](https://img.shields.io/badge/works-offline-2e7d32)](#run-it)
+[![Works offline](https://img.shields.io/badge/works-offline-2e7d32)](#run-it)<br>
+[![CI](https://github.com/befields/exit-0/actions/workflows/ci.yml/badge.svg)](https://github.com/befields/exit-0/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/befields/exit-0/actions/workflows/codeql.yml/badge.svg)](https://github.com/befields/exit-0/actions/workflows/codeql.yml)
+[![Security](https://github.com/befields/exit-0/actions/workflows/security.yml/badge.svg)](https://github.com/befields/exit-0/actions/workflows/security.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/befields/exit-0/badge)](https://scorecard.dev/viewer/?uri=github.com/befields/exit-0)
 
 ### [▶ Play now](https://befields.github.io/arcade-remix/#play=exit-0)
 
@@ -79,13 +83,16 @@ Open `index.html` (or the one-file build `dist/exit-0.html`, which runs offline)
 
 ```bash
 node tools/build.mjs   # writes dist/exit-0.html (CSS, JS, fonts and logo inlined) and dist/exit-0-open.html
+npm ci && npm test     # plays both built editions in headless Chrome
 ```
 
-The build fails if any external reference or unexpected URL is left in the page, or if the general edition still contains a logo. Edit the source files, never the files in `dist/`. There is no automated test suite: play both editions before sending a pull request.
+The build fails if any external reference or unexpected URL is left in the page, or if the general edition still contains a logo. Edit the source files, never the files in `dist/`.
+
+Every push and pull request runs on GitHub-hosted runners: **CI** rebuilds both editions, checks the committed files match, and plays both in headless Chrome (no page errors, no network requests, real commands score); **CodeQL** and **Security** (dependency review, npm audit, a gitleaks secret scan and an OWASP ZAP baseline scan) look for security problems; **OpenSSF Scorecard** checks the project's own practices. Still play both editions before sending a pull request. To report a security problem, see [`SECURITY.md`](SECURITY.md).
 
 ## How it's made
 
-Plain HTML, CSS and JavaScript with no dependencies. The station, clock and train are SVG drawn by `game.js`; the music and sound effects are synthesized with Web Audio in `audio.js` (no audio files).
+Plain HTML, CSS and JavaScript with no runtime dependencies (the only npm package, puppeteer-core, drives the browser test). The station, clock and train are SVG drawn by `game.js`; the music and sound effects are synthesized with Web Audio in `audio.js` (no audio files).
 
 - `commands.js`: the command bank (`BANK`: name → line and one-line description) and the Express clue pool. Descriptions were checked against Red Hat, Ansible and upstream docs in December 2026.
 - `game.js`: game logic and the SVG station scene. `audio.js`: the original Web Audio music and sound effects. `game.css`: styles.

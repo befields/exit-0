@@ -11,7 +11,7 @@ Thanks for helping. Small pull requests are easiest to review: one idea per pull
 
 ## Build and test
 
-Open `index.html` in a browser to play from the source files. `node tools/build.mjs` writes both editions to `dist/`: `exit-0.html` (Red Hat edition, with the official logo) and `exit-0-open.html` (general edition, no logo). Play both before sending a pull request.
+Open `index.html` in a browser to play from the source files. `node tools/build.mjs` writes both editions to `dist/`: `exit-0.html` (Red Hat edition, with the official logo) and `exit-0-open.html` (general edition, no logo). `npm ci && npm test` plays both in headless Chrome, and CI runs the same test plus the security scans on every pull request. Play both yourself too before sending a pull request.
 
 ## House rules
 
