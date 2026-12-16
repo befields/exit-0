@@ -31,7 +31,8 @@ jobs:
       - name: Build both editions
         run: npm run build
       - name: Check the committed files match the build
-        run: git diff --exit-code -- dist/ || { echo "::error::dist/ is out of date: run npm run build and commit the result"; exit 1; }
+        run: |
+          git diff --exit-code -- dist/ || { echo "::error::dist/ is out of date. Run npm run build and commit the result."; exit 1; }
 
   smoke:
     name: Browser smoke test
