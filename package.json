@@ -1,0 +1,13 @@
+{
+  "name": "exit-0",
+  "private": true,
+  "description": "A 60-second command rush: type real commands to build the longest train.",
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node tests/smoke.cjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "26.0.0"
+  }
+}
