@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>$ exit 0 · a 60-second command rush</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="game.css">
+<script src="commands.js"></script>
+<script src="audio.js"></script>
+</head>
+<body>
+<div id="vp"><div id="stage">
+  <svg class="hall" id="hall" aria-hidden="true"></svg>
+
+  <section class="abs board" id="board" aria-label="Command board">
+    <div class="bhead"><span class="rivet"></span><h1>Command departures</h1><span class="logo">$ exit<b>0</b></span><span class="rivet"></span></div>
+    <div class="cols" id="cols"></div>
+    <div class="rows" id="rows"></div>
+    <div class="marquee" id="marquee"><span id="ticker"></span></div>
+  </section>
+
+  <svg class="abs clock" id="clock" viewBox="-110 -160 220 270" aria-hidden="true"></svg>
+
+  <aside class="abs sign express" id="express" aria-hidden="true">
+    <div class="lamp" id="lamp"><small>EXPRESS</small><span id="mult">×1</span></div>
+    <div class="score flaps" id="score"></div>
+    <div class="slbl">SCORE</div>
+  </aside>
+
+  <aside class="abs sign" id="plats" aria-hidden="true">
+    <h2>LINES <em>target = +10s</em></h2>
+    <div class="plat" id="plat-lin"><i class="lin"></i>Linux<span class="num" id="n-lin"></span><small class="tgt" id="t-lin"></small><span class="pbar"><b class="lin" id="p-lin"></b></span></div>
+    <div class="plat" id="plat-con"><i class="con"></i>Containers<span class="num" id="n-con"></span><small class="tgt" id="t-con"></small><span class="pbar"><b class="con" id="p-con"></b></span></div>
+    <div class="plat" id="plat-ocp"><i class="ocp"></i>OpenShift<span class="num" id="n-ocp"></span><small class="tgt" id="t-ocp"></small><span class="pbar"><b class="ocp" id="p-ocp"></b></span></div>
+    <div class="plat" id="plat-ans"><i class="ans"></i>Ansible<span class="num" id="n-ans"></span><small class="tgt" id="t-ans"></small><span class="pbar"><b class="ans" id="p-ans"></b></span></div>
+  </aside>
+
+  <svg class="abs train" id="train" aria-hidden="true"></svg>
+
+  <form class="abs console" id="console" autocomplete="off">
+    <span class="ps">$</span>
+    <input id="cmd" aria-label="Type a command and press Enter" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40">
+    <span class="fb" id="fb" aria-hidden="true"></span>
+    <span class="hot"><small>NEXT EXPRESS ×2 <em id="hotlen"></em></small><span class="clue" id="hot"></span><i class="hotbar"><b id="hotbar"></b></i></span>
+  </form>
+  <div class="abs hint" id="hint"><b>Enter</b> send &nbsp; <b>Esc</b> pause</div>
+  <div class="abs big" id="big" aria-hidden="true"></div>
+</div></div>
+
+<div class="sr" id="live" aria-live="polite"></div>
+
+<div class="topbtns">
+  <button id="b-sound" aria-label="Sound on or off"></button>
+  <button id="b-theme" aria-label="Light or dark">☀</button>
+  <button id="b-motion" aria-label="Motion on or off"></button>
+</div>
+
+<!-- Title -->
+<div class="overlay" id="ov-title">
+  <div class="panel">
+    <img class="rhlogo" src="brand/logo-redhat-reverse.svg" alt="Red Hat" width="160" height="38">
+    <div class="tlogo"><span class="flaps big-flaps" id="tlogo"></span></div>
+    <p class="tag">A 60-second command rush. <b>Build the longest train.</b></p>
+    <ol class="how">
+      <li><span class="n">1</span><div><b>Type any real command, press Enter.</b> Linux, containers, OpenShift or Ansible: <code>ls</code>, <code>podman</code>, <code>oc</code>, <code>ansible-playbook</code>… Just the command name is enough.</div></li>
+      <li><span class="n">2</span><div><b>Each new command adds a carriage</b> to your train, and the board tells you what it does. No repeats.</div></li>
+      <li><span class="n">3</span><div><b>Hit a line's target for +10 seconds.</b> The Lines sign shows each target (Linux 5, the others 2). Mix in containers, OpenShift and Ansible to keep playing longer.</div></li>
+      <li><span class="n">4</span><div><b>Keep them coming</b> (one every 5 seconds) for a <span class="gold">multiplier up to ×4</span>. Work out the <span class="gold">Next Express</span> from its clue for double points.</div></li>
+    </ol>
+    <div class="legend"><span><i class="lin"></i>Linux</span><span><i class="con"></i>Containers</span><span><i class="ocp"></i>OpenShift</span><span><i class="ans"></i>Ansible</span></div>
+    <button class="go" id="b-start">Start your 60 seconds <kbd>Enter</kbd></button>
+    <p class="best" id="t-best"></p>
+  </div>
+</div>
+
+<!-- Pause -->
+<div class="overlay hidden" id="ov-pause">
+  <div class="panel small">
+    <h2>Paused</h2>
+    <button class="go" id="b-resume">Resume <kbd>Esc</kbd></button>
+    <button class="ghost" id="b-quit">Quit to title</button>
+  </div>
+</div>
+
+<!-- Results -->
+<div class="overlay hidden" id="ov-results">
+  <div class="panel wide">
+    <img class="rhlogo small" src="brand/logo-redhat-reverse.svg" alt="Red Hat" width="120" height="28">
+    <div class="rtop">
+      <div>
+        <p class="kick" id="r-kick">Shift over · 60 seconds</p>
+        <div class="rscore" id="r-score">0</div>
+        <p class="rsub" id="r-sub"></p>
+        <div class="rsets" id="r-sets"></div>
+        <div class="share"><span id="r-share"></span><button class="ghost tiny" id="b-copy">Copy</button></div>
+        <div class="rbtns"><button class="go" id="b-again">Play again <kbd>Enter</kbd></button><button class="ghost" id="b-home">Title</button></div>
+      </div>
+      <div class="rlists">
+        <h3>Your train, and what each command does</h3>
+        <ul id="r-list"></ul>
+        <h3>Worth knowing next</h3>
+        <ul id="r-next" class="next"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
