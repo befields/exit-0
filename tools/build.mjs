@@ -1,4 +1,5 @@
 // Builds dist/exit-0.html: the whole game in one offline file (CSS, JS, fonts and logo inlined).
+// Also writes dist/exit-0-open.html, the general edition: the same game without the Red Hat logo.
 // Usage: node tools/build.mjs
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -20,6 +21,14 @@ if (left) throw new Error('external references left: ' + left.join(', '));
 const urls = (html.match(/https?:\/\/[^\s"'<)]+/g) || []).filter((u) => !u.startsWith('http://www.w3.org/'));
 if (urls.length) throw new Error('unexpected URLs: ' + [...new Set(urls)].join(', '));
 
+// General edition: drop the two logo images (title and results panels). Nothing else changes.
+const logos = html.match(/<img class="rhlogo[^"]*"[^>]*>\s*/g) || [];
+if (logos.length !== 2) throw new Error(`general edition: expected 2 logo images, found ${logos.length}`);
+const open = logos.reduce((s, tag) => s.replace(tag, ''), html);
+if (/svg\+xml|alt="Red Hat"/.test(open)) throw new Error('general edition: a Red Hat logo is still present');
+
 mkdirSync(join(root, 'dist'), { recursive: true });
-writeFileSync(join(root, 'dist/exit-0.html'), html);
-console.log('dist/exit-0.html', (html.length / 1024).toFixed(0) + ' KB');
+for (const [file, out] of [['dist/exit-0.html', html], ['dist/exit-0-open.html', open]]) {
+  writeFileSync(join(root, file), out);
+  console.log(file, (out.length / 1024).toFixed(0) + ' KB');
+}

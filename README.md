@@ -13,8 +13,10 @@ Open `index.html` (or the one-file build `dist/exit-0.html`, which runs offline)
 
 ## Build
 ```bash
-node tools/build.mjs   # writes dist/exit-0.html (CSS, JS, fonts and logo inlined)
+node tools/build.mjs   # writes dist/exit-0.html (CSS, JS, fonts and logo inlined) and dist/exit-0-open.html
 ```
+
+Two editions come from one build: `dist/exit-0.html` is the Red Hat edition with the official logo, and `dist/exit-0-open.html` is the general edition without it. Edit the source files, never the files in `dist/`.
 
 ## Files
 - `commands.js`: the command bank (`BANK`: name → line and one-line description) and the Express clue pool. Descriptions were checked against Red Hat, Ansible and upstream docs in December 2026.
@@ -22,7 +24,7 @@ node tools/build.mjs   # writes dist/exit-0.html (CSS, JS, fonts and logo inline
 - `fonts/`: Red Hat Display, Text and Mono (SIL Open Font License 1.1). `brand/`: the official Red Hat logo, unaltered (see `brand/SOURCES.md`).
 
 ## Contribute
-More commands and better one-liners, new Express clues, translations, and accessibility fixes are all welcome.
+More commands and better one-liners, new Express clues, translations, and accessibility fixes are all welcome. See `CONTRIBUTING.md`.
 
 ## Licences
-Game code: to be chosen before publishing. Music and sound are generated in code (no audio files). Red Hat fonts: SIL OFL 1.1. The Red Hat logo is a trademark of Red Hat, Inc. and isn't covered by an open source licence.
+The code, music, sound, art and text are licensed under the Apache License 2.0 (see `LICENSE`). Music and sound are generated in code (no audio files). Not covered by it: the Red Hat fonts (SIL Open Font License 1.1) and the official Red Hat logo, a trademark of Red Hat, Inc.
