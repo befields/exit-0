@@ -204,19 +204,25 @@ async function learn(page, tag) {
   // depart: the sentences go, the names stay on the board, one job is asked
   await learnGo(page);
   await sleep(1300);
-  ok(await st(page, () => document.getElementById('study').classList.contains('hidden')), `${tag}: the study train leaves when the player is ready`);
+  ok(await st(page, () => document.getElementById('study').classList.contains('hidden') && !document.getElementById('ltrain').classList.contains('hidden')), `${tag}: when the player is ready, the parked train replaces the study cards`);
+  const chips = await st(page, () => [...document.querySelectorAll('#lt-main .chip:not(.loco)')].map((c) => [c.dataset.n, c.querySelector('.sent').textContent]));
+  ok(chips.length === T0.length && T0.every((n) => chips.some((c) => c[0] === n)) && chips.every((c) => c[1] === ''), `${tag}: the train keeps every command name and blanks every sentence (got ${JSON.stringify(chips)})`);
+  ok(await st(page, () => { const r = document.getElementById('ltrain').getBoundingClientRect(), c = document.getElementById('cmd').getBoundingClientRect(); return r.bottom <= innerHeight + 1 && document.documentElement.scrollWidth <= innerWidth; }), `${tag}: the parked train sits on screen at the bottom`);
   const board = await st(page, () => [...document.querySelectorAll('#rows .row:not(.empty) .cmd')].map((e) => e.textContent.replace(/\s+/g, '').toLowerCase()));
   ok(T0.every((n) => board.includes(n)), `${tag}: the board lists the round's commands to pick from (got ${board})`);
   let L = await learnState(page);
   const vis = await st(page, () => document.body.innerText);
   ok(await st(page, () => document.getElementById('hot').textContent) === await st(page, (n) => window.__exit0.jobOf(n), L.hot), `${tag}: the yellow box asks the sentence of one command on the train`);
   ok(cards.filter(([n]) => n !== L.hot).every(([, t]) => !vis.includes(t)), `${tag}: the other sentences are gone after the train leaves`);
-  ok(/from the board/.test(await st(page, () => document.getElementById('hotjob').textContent)), `${tag}: the box says to type the command from the board`);
+  ok(/on the train/.test(await st(page, () => document.getElementById('hotjob').textContent)), `${tag}: the box says to type the command on the train`);
   // right answer: a carriage comes back, the board row is ticked, first try pays 100
   const s0 = L.score; await type(page, L.hot);
   let L2 = await learnState(page);
   ok(L2.cars === 1 && L2.score - s0 === 100, `${tag}: the right command on the first try adds a carriage and 100 points (got ${L2.score - s0})`);
-  ok(await st(page, (n) => [...document.querySelectorAll('#rows .row.boarded .cmd')].some((e) => e.textContent.replace(/\s+/g, '').toLowerCase() === n), L.hot), `${tag}: the board marks it on board`);
+  ok(await st(page, (n) => [...document.querySelectorAll('#rows .row.boarded .cmd')].some((e) => e.textContent.replace(/\s+/g, '').toLowerCase() === n), L.hot), `${tag}: the board marks it departed`);
+  ok(await st(page, (n) => { const el = document.querySelector(`#lt-main .chip[data-n="${n}"]`); return el && el.classList.contains('leaving') && el.querySelector('.sent').textContent === window.__exit0.jobOf(n); }, L.hot), `${tag}: the answered carriage shows its sentence again and departs`);
+  await sleep(1000);
+  ok(await st(page, (n) => !document.querySelector(`#lt-main .chip[data-n="${n}"]`) && document.querySelectorAll('#lt-main .chip:not(.loco)').length === 6, L.hot), `${tag}: the train is one carriage shorter`);
   // a command not on this train
   L = L2; await type(page, 'podman');
   ok((await learnState(page)).cars === 1 && /not on this train/.test(await st(page, () => document.getElementById('hint').textContent)), `${tag}: a command that is not on the train gets a why line, no points`);
@@ -226,6 +232,7 @@ async function learn(page, tag) {
   const wp = others.find((n) => !already.includes(n));
   await type(page, wp);
   ok((await learnState(page)).wrong === 1 && new RegExp(wp).test(await st(page, () => document.getElementById('hint').textContent)), `${tag}: a wrong pick says what that command does instead`);
+  ok(s0 + 100 - (await learnState(page)).score === 25, `${tag}: a wrong pick costs 25 points`);
   const s1 = (await learnState(page)).score; await type(page, L.hot);
   ok((await learnState(page)).score - s1 === 50, `${tag}: after a wrong pick the right answer pays 50`);
   // two wrong picks: the answer is shown and the question comes back at the end of the train
@@ -237,6 +244,8 @@ async function learn(page, tag) {
   await page.waitForFunction(() => window.__exit0.state().phase === 'why', { timeout: 3000 });
   ok(await st(page, () => document.getElementById('w-kick').textContent === 'Missed' && /end of this train/.test(document.getElementById('w-next').textContent)), `${tag}: two wrong picks show the answer and say it comes back`);
   ok(await st(page, (n) => document.getElementById('w-ans').textContent === n, missedOne), `${tag}: the card shows the right command`);
+  await sleep(600);
+  ok(await st(page, (n) => !!document.querySelector(`#lt-siding .chip[data-n="${n}"]`) && !document.querySelector(`#lt-main .chip[data-n="${n}"]`) && !document.getElementById('lt-side').classList.contains('hidden'), missedOne), `${tag}: the missed carriage waits on the siding`);
   await page.waitForFunction(() => document.activeElement === document.getElementById('b-why'), { timeout: 3000 });
   await page.keyboard.press('Enter'); await sleep(150);
   ok((await learnState(page)).phase === 'play', `${tag}: Enter on "Next question" goes on`);
@@ -244,14 +253,15 @@ async function learn(page, tag) {
   L = await learnState(page);
   if (L.hot && !L.redo) { await st(page, () => window.__exit0.skip(20500)); await page.waitForFunction(() => window.__exit0.state().phase === 'why', { timeout: 3000 }); await st(page, () => { window.__exit0.state().whyAt -= 5000; window.__exit0.closeWhy(); }); }
   // answer the rest correctly; the misses come back as second tries
-  let seenRedo = false;
+  let seenRedo = false, coupled = false;
   for (let i = 0; i < 20; i++) {
     L = await learnState(page);
     if (L.phase !== 'play' || !L.hot) break;
-    if (L.redo) seenRedo = true;
+    if (L.redo) { seenRedo = true; coupled = coupled || await st(page, (n) => !!document.querySelector(`#lt-main .chip[data-n="${n}"]`) && !document.querySelector(`#lt-siding .chip[data-n="${n}"]`), L.hot); }
     await type(page, L.hot);
   }
   ok(seenRedo, `${tag}: a missed command comes back as a second try in the same train`);
+  ok(coupled, `${tag}: for its second try the carriage couples back on from the siding`);
   ok(await st(page, () => /SECOND TRY|TRAIN COMPLETE/.test(document.getElementById('hotlbl').textContent)), `${tag}: the second try is labelled`);
   await page.waitForFunction(() => window.__exit0.state().phase === 'station', { timeout: 3000 });
   ok(await st(page, (n) => /Train 1 rebuilt/.test(document.getElementById('st-kick').textContent) && document.getElementById('st-list').textContent.includes(n), missedOne), `${tag}: the station card reviews the train`);
@@ -271,6 +281,19 @@ async function learn(page, tag) {
   ok(r.miss.includes(missedOne), `${tag}: the end screen lists what was missed`);
 }
 // a guesser types board commands in order; someone who studied answers first time
+// after train 2 a connecting train reviews earlier commands, weakest first, with no study time
+async function connecting(page, tag) {
+  await learnStart(page);
+  ok(await st(page, () => window.__exit0.trains[2].review && window.__exit0.trains[5].review && window.__exit0.trains[8].review && window.__exit0.trains.filter((t) => t.review).length === 3), `${tag}: connecting trains follow trains 2, 4 and 6`);
+  await st(page, () => { const S = window.__exit0.state(), T = window.__exit0.trains; S.hist = new Map([...T[0].cmds, ...T[1].cmds].map((n) => [n, n !== 'grep' && n !== 'cp'])); S.train = 1; S.set = T[1].cmds.slice(); S.phase = 'station'; S.stationAt = 0; window.__exit0.nextTrain(); });
+  await page.waitForFunction(() => window.__exit0.state().phase === 'play', { timeout: 3000 });
+  const R = await st(page, () => { const S = window.__exit0.state(), T = window.__exit0.trains; return { set: S.set, ok: S.set.every((n) => T[0].cmds.includes(n) || T[1].cmds.includes(n)), study: document.getElementById('study').classList.contains('hidden'), chips: document.querySelectorAll('#lt-main .chip:not(.loco)').length }; });
+  ok(R.set.length === 5 && R.ok && R.set.includes('grep') && R.set.includes('cp'), `${tag}: the connecting train asks 5 earlier commands, the missed ones first (got ${R.set})`);
+  ok(R.study && R.chips === 5, `${tag}: the connecting train skips study time and parks its 5 carriages`);
+  for (let i = 0; i < 10; i++) { const L = await learnState(page); if (!L.hot) break; await type(page, L.hot); }
+  await page.waitForFunction(() => window.__exit0.state().phase === 'station', { timeout: 4000 });
+  ok(await st(page, () => /Connecting train cleared/.test(document.getElementById('st-kick').textContent) && /Next train: Running a host/.test(document.getElementById('b-next').textContent)), `${tag}: after the connecting train, train 3 is next`);
+}
 async function learnGuess(page, tag) {
   const run = async (smart) => {
     await learnStart(page); await learnGo(page);
@@ -403,6 +426,7 @@ async function forms(page, tag) {
       await knower(page, tag, bot);
       await learn(page, tag);
       await learnGuess(page, tag);
+      await connecting(page, tag);
       ok(!errors.length, `${tag}: page errors: ${errors.join(' | ')}`);
       console.log(`${tag}: done`);
       await page.close();

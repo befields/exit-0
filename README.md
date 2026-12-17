@@ -41,10 +41,10 @@ The game has two modes: **Start learning** (the default, for anyone new to the c
 
 ### Learning trains
 
-1. **Study the train.** A train pulls in at the bottom of the screen. Each carriage is one command and one sentence on what it does (`ls`: Lists the files in a folder). Take up to 45 seconds, then press `Enter` to send it off.
-2. **Rebuild it.** The train leaves and its sentences go with it; the command names stay on the departure board. The yellow box gives you one job at a time ("Type the command from the board that does this"); type the command. Each right answer brings a carriage back.
-3. **First try pays most:** 100 points, 50 after a wrong pick, 25 on a second try. Two wrong picks or 20 seconds and a card shows the answer, what it does, its common form and where to read more; that question comes back at the end of the train. Guessing your way down the board scores far less than knowing.
-4. **Eight trains:** Linux basics, reading files, running a host, more Linux, containers and OpenShift, Ansible, RHEL admin, and the deep cuts. After each train a station card reviews it (first try or missed, and each command's common form); go on to the next train or end and see what you learned.
+1. **Study the train.** A train pulls in at the bottom of the screen. Each carriage is one command and one sentence on what it does (`ls`: Lists the files in a folder). Take up to 45 seconds, then press `Enter`.
+2. **Empty the train.** The sentences go blank, but every carriage keeps its name, at the bottom and on the departure board. The yellow box gives you one job at a time ("Type the command on the train that does this"); type the command. A right answer shows that carriage's sentence again and it departs, so the train gets shorter until only the engine is left, and then the engine leaves too.
+3. **First try pays most:** 100 points, 50 after a wrong pick, 25 on a second try, and each wrong pick costs 25 (the picked carriage jolts and the why line says what it really does). Two wrong picks or 20 seconds and a card shows the answer, what it does, its common form and where to read more; that carriage waits on the **siding** and couples back on at the end of the train for a second try. Guessing your way down the train scores far less than knowing.
+4. **Eight trains:** Linux basics, reading files, running a host, more Linux, containers and OpenShift, Ansible, RHEL admin, and the deep cuts. After trains 2, 4 and 6 a **connecting train** brings back 5 earlier commands, the ones you missed first, with no study time. After each train a station card reviews it (first try or missed, and each command's common form); go on to the next train or end and see what you learned.
 
 ### Expert rush
 

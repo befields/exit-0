@@ -57,11 +57,15 @@
 </div>
 
 <section class="study hidden" id="study" aria-labelledby="s-kick">
-  <div class="shead"><p class="skick" id="s-kick">Train 1</p><h2>Look at the train. Remember what each command does.</h2><p class="ssub">When it leaves, you get each job back and type its command. The names stay on the board.</p></div>
+  <div class="shead"><p class="skick" id="s-kick">Train 1</p><h2>Look at the train. Remember what each command does.</h2><p class="ssub">Next, the sentences go blank and the names stay. You get each job back and type its command.</p></div>
   <ol class="cars" id="s-cars"></ol>
-  <div class="sfoot"><span class="sbar"><b id="s-bar"></b></span><span class="sleft" id="s-left"></span><button class="go" id="b-ready">I'm ready: send the train off <kbd>Enter</kbd></button></div>
+  <div class="sfoot"><span class="sbar"><b id="s-bar"></b></span><span class="sleft" id="s-left"></span><button class="go" id="b-ready">I'm ready <kbd>Enter</kbd></button></div>
 </section>
 
+<div class="ltrain hidden" id="ltrain" aria-hidden="true">
+  <div class="lside hidden" id="lt-side"><small>SIDING</small><div class="track" id="lt-siding"></div></div>
+  <div class="track main" id="lt-main"></div>
+</div>
 <!-- Title -->
 <div class="overlay" id="ov-title">
   <div class="panel">
@@ -78,9 +82,9 @@
     </div>
     <ol class="how">
       <li><span class="n">1</span><div><b>Study the train.</b> Each carriage is a command and what it does: <code>ls</code> lists the files in a folder. Take your time, then send it off.</div></li>
-      <li><span class="n">2</span><div><b>Rebuild it.</b> The train leaves and its commands stay on the board. The yellow box gives you one job at a time: type the command that does it.</div></li>
-      <li><span class="n">3</span><div><b>First try pays most.</b> A wrong pick costs points; two wrong picks or 20 seconds and the answer is shown, then it comes back for a second try.</div></li>
-      <li><span class="n">4</span><div><b>Eight trains:</b> Linux basics first, then files, a running host, containers and OpenShift, Ansible, RHEL admin and the deep cuts.</div></li>
+      <li><span class="n">2</span><div><b>Empty the train.</b> The sentences go blank but the names stay on the train. The yellow box gives you one job at a time: type the command that does it, and that carriage departs.</div></li>
+      <li><span class="n">3</span><div><b>First try pays most.</b> A wrong pick costs points; two wrong picks or 20 seconds and the answer is shown, and that carriage waits on the siding for a second try.</div></li>
+      <li><span class="n">4</span><div><b>Eight trains,</b> from Linux basics to the deep cuts, with a connecting train after every second one that reviews earlier commands.</div></li>
     </ol>
     <div class="legend"><span><i class="lin"></i>Linux</span><span><i class="con"></i>Containers</span><span><i class="ocp"></i>OpenShift</span><span><i class="ans"></i>Ansible</span></div>
     <button class="go" id="b-start">Start learning <kbd>Enter</kbd></button>
@@ -94,7 +98,7 @@
   <div class="panel small">
     <h2>Paused</h2>
     <div class="phelp">
-      <p><b>Learning trains:</b> study the train and what each command does. When it leaves, the yellow box gives you a job: type the command from the board that does it. First tries pay most; a missed one comes back for a second try.</p>
+      <p><b>Learning trains:</b> study the train and what each command does. Then the sentences go blank: the yellow box gives you a job, you type the command, and that carriage departs. First tries pay most; a missed one waits on the siding for a second try. Every second train is followed by a connecting train that reviews earlier commands.</p>
       <p><b>Expert rush:</b> type a command for a job and press Enter. Each new one is a carriage. Names of one or two letters need their common form (<code>oc get pods</code>). The common form earns a bonus. Clear each line's target for +10 seconds; clear all four for the full timetable. The yellow Next Express box describes a job: type the tool that does it (the first letter shows halfway). Clues climb from everyday Linux to Red Hat tools, then common forms, then deep cuts.</p>
       <p><b>You'll learn</b> which command does which job across Linux, containers, OpenShift and Ansible, its common form, and where to read more (<code>man</code>, <code>--help</code>, <code>ansible-doc</code>).</p>
     </div>

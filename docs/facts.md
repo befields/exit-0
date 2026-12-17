@@ -257,7 +257,7 @@ Every command, one-liner, common form and Express clue the game shows, with wher
 
 ## Learning trains
 
-The eight learning trains (`TRAINS` in `game.js`) use commands from the table above. Each carriage's sentence is that command's Express clue below if it has one, otherwise its one-liner above, so every sentence the trains show and ask about is checked here.
+The eight learning trains (`TRAINS` in `game.js`) and the connecting trains that review them use commands from the table above. Each carriage's sentence is that command's Express clue below if it has one, otherwise its one-liner above, so every sentence the trains show and ask about is checked here.
 
 ## Express clues
 

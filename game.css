@@ -240,7 +240,7 @@ kbd { font: 700 13px "Red Hat Mono"; padding: 3px 8px; border-radius: 6px; backg
 .sbar { flex: 1 1 160px; max-width: 360px; height: 6px; border-radius: 3px; background: #333; overflow: hidden; } .sbar b { display: block; height: 100%; background: var(--gold); }
 .sleft { font: 700 16px "Red Hat Mono"; color: #ffdd77; min-width: 3.2em; }
 .sfoot button.go { width: auto; min-height: 44px; }
-.study.depart .car { transform: translateX(110vw); transition: transform 1s cubic-bezier(.55, 0, .85, .35); }
+.study.depart .car span { opacity: 0; transition: opacity .6s; }
 .study.depart .shead, .study.depart .sfoot { opacity: 0; transition: opacity .3s; }
 [data-motion="off"] .study.depart .car, [data-motion="off"] .study.depart .shead, [data-motion="off"] .study.depart .sfoot { transition: none; }
 .studying #console, .studying #hint { visibility: hidden; }
@@ -253,3 +253,61 @@ button.ghost.wide { width: 100%; margin-top: 10px; min-height: 44px; font-size: 
 @media (max-width: 600px) { .overlay { padding-bottom: calc(72px + env(safe-area-inset-bottom)); } .study { padding-bottom: calc(72px + env(safe-area-inset-bottom)); } .cars { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 10px; } .car { min-height: 0; } .ssub { font-size: 15px; } }
 @media (max-height: 560px) and (min-width: 601px) { .study { padding-top: 10px; } .ssub { display: none; } .car { min-height: 0; padding: 14px 10px 12px; } .car span { font-size: 15px; } }
 .learnmode #plats { display: none; }
+
+/* Learn mode: the parked train during questions (real CSS px). Names stay, sentences are blanked. */
+.learnmode #train { visibility: hidden; }
+.ltrain { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: flex-end; gap: 10px; padding: 8px clamp(8px, 2vw, 28px) calc(10px + env(safe-area-inset-bottom)); pointer-events: none; }
+.ltrain .track { display: flex; align-items: flex-end; gap: 8px; position: relative; padding-bottom: 14px; min-width: 0; }
+.ltrain .track::after { content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 3px; border-radius: 2px; background: #9aa3b3; }
+.ltrain .main { flex: 1; justify-content: flex-end; }
+.chip { position: relative; flex: 1 1 0; min-width: 0; max-width: 260px; padding: 10px 10px 9px; border-radius: 10px 10px 6px 6px; background: #1c1c1c; box-shadow: inset 0 0 0 2px #333, 0 8px 18px rgba(0,0,0,.45); color: #fff; }
+.chip::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; border-radius: 10px 10px 0 0; background: var(--c); }
+.chip[data-l="lin"] { --c: var(--lin); } .chip[data-l="con"] { --c: var(--con); } .chip[data-l="ocp"] { --c: var(--ocp); } .chip[data-l="ans"] { --c: var(--ans); }
+.chip b { display: block; font: 700 clamp(14px, 1.25vw, 23px)/1.15 "Red Hat Mono"; overflow-wrap: normal; word-break: keep-all; } /* breaks only after a hyphen (<wbr>) */
+.chip .sent { display: block; margin-top: 6px; height: 10px; border-radius: 3px; overflow: hidden; color: transparent; font: 400 13px/1.3 "Red Hat Text"; background: repeating-linear-gradient(90deg, #3a3a3a 0 70%, transparent 70% 76%); }
+.chip::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -11px; height: 12px; background: radial-gradient(circle, #151515 3px, #777 4px, #777 5px, transparent 6px) left / 12px 12px no-repeat, radial-gradient(circle, #151515 3px, #777 4px, #777 5px, transparent 6px) right / 12px 12px no-repeat; }
+.chip.loco { flex: 0 0 auto; max-width: none; background: linear-gradient(#d40000, #a30000); border-radius: 10px 30px 6px 6px; display: flex; align-items: center; min-height: 56px; }
+.chip.loco::before { display: none; }
+.chip.loco b { font-size: clamp(14px, 1.2vw, 18px); white-space: nowrap; }
+.lside { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; padding: 6px 8px 0; border-radius: 10px; background: rgba(0,0,0,.45); box-shadow: inset 0 0 0 2px #6b5410; }
+.lside small { font: 800 12px "Red Hat Text"; letter-spacing: .16em; color: #ffdd77; }
+.lside .track::after { background: repeating-linear-gradient(90deg, #9aa3b3 0 10px, transparent 10px 16px); }
+.lside .chip { max-width: 150px; box-shadow: inset 0 0 0 2px #ffcc17, 0 8px 18px rgba(0,0,0,.45); }
+/* animations */
+.chip.leaving { animation: leave .9s ease-in forwards; z-index: 2; }
+.chip.leaving .sent { height: auto; max-height: 3.9em; color: #e8e8e8; background: none; }
+@keyframes leave { 0% { box-shadow: inset 0 0 0 3px var(--ok), 0 0 24px rgba(79,224,200,.6); } 45% { transform: translateY(-6px); box-shadow: inset 0 0 0 3px var(--ok), 0 0 24px rgba(79,224,200,.6); } 100% { transform: translateX(110vw); opacity: .2; } }
+.chip.shunt { animation: shunt .45s; box-shadow: inset 0 0 0 3px #ff6b6b, 0 8px 18px rgba(0,0,0,.45); }
+@keyframes shunt { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+.chip.toside { animation: toside .45s ease-in forwards; }
+@keyframes toside { to { transform: translate(-40px, 30px); opacity: 0; } }
+.chip.lost { animation: lost .45s forwards; }
+@keyframes lost { to { transform: translateY(40px); opacity: 0; } }
+.chip.arrive { animation: arrive .45s ease-out; }
+@keyframes arrive { from { transform: translateX(40px); opacity: 0; } }
+.chip.couple { animation: couple .6s ease-out; box-shadow: inset 0 0 0 3px #ffcc17, 0 8px 18px rgba(0,0,0,.45); }
+@keyframes couple { from { transform: translateX(-60vw); } }
+.ltrain.done .main { transform: translateX(110vw); transition: transform 1s ease-in; }
+[data-motion="off"] .chip, [data-motion="off"] .ltrain.done .main { animation: none !important; transition: none !important; }
+.row.siding .status { color: #ffcc17; }
+@media (max-width: 600px) {
+  .ltrain { flex-direction: column; align-items: stretch; padding-bottom: calc(70px + env(safe-area-inset-bottom)); }
+  .ltrain .main { flex-wrap: wrap; justify-content: flex-start; row-gap: 22px; }
+  .ltrain .main .chip { flex: 1 1 calc(33% - 8px); max-width: calc(33.3% - 6px); }
+  .chip { padding: 8px 6px 7px; } .chip b { font-size: 14px; } .chip.loco { min-height: 0; }
+  .lside .chip { max-width: 110px; }
+}
+@media (max-height: 560px) and (min-width: 601px) {
+  .ltrain { padding-top: 4px; padding-bottom: calc(6px + env(safe-area-inset-bottom)); }
+  .ltrain .track { padding-bottom: 11px; }
+  .chip { padding: 7px 8px 5px; } .chip b { font-size: 13px; line-height: 1.05; } .chip .sent { height: 3px; margin-top: 3px; }
+  .chip.loco { min-height: 36px; } .chip::after { bottom: -9px; }
+  .lside { padding-top: 2px; } .lside small { font-size: 12px; }
+}
+@media (min-width: 601px) and (max-width: 1000px) and (min-height: 561px) {
+  .ltrain .main { flex-wrap: wrap; row-gap: 22px; }
+  .ltrain .main .chip { flex: 1 1 calc(25% - 8px); max-width: calc(25% - 6px); }
+}
+/* in portrait the sound / theme / motion buttons sit bottom right: keep the learn train and cards clear of them */
+@media (max-aspect-ratio: 9/10) { .ltrain, .study, .overlay { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } }
+@media (max-aspect-ratio: 9/10) and (min-width: 601px) { .ltrain { padding-bottom: calc(10px + env(safe-area-inset-bottom)); padding-right: 150px; } }
