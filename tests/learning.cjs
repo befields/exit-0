@@ -1,6 +1,7 @@
 // Learning-standard tests (Arcade learning standard, S7) for both built editions:
 //  1. rules: weighting, short names, the form bonus (only when not shown first), aliases, the why line holds
 //  2. comeback: a missed Express clue stops play on a why card (5 s+, clock stopped) and returns in the same shift
+//  2b. enterKey: Enter on the focused why-card button closes it, on the first miss and on "Second try missed"
 //  3. the end screen teaches after a loss and after a quit
 //  4. following on-screen prompts alone does not win; a player who knows the commands does
 //  5. every command's shown form matches itself; the length hint is gone from tier 2
@@ -122,6 +123,27 @@ async function comeback(page, tag) {
   ok(await st(page, () => document.getElementById('hotlen').textContent === ''), `${tag}: tier 2 hides the length hint`);
 }
 
+async function enterOnWhy(page, tag, kick) {
+  await page.waitForFunction(() => window.__exit0.state().phase === 'why', { timeout: 3000 });
+  ok(await st(page, () => document.getElementById('w-kick').textContent) === kick, `${tag}: the why card says "${kick}"`);
+  await page.waitForFunction(() => !document.getElementById('b-why').disabled && document.activeElement === document.getElementById('b-why'), { timeout: 4000 });
+  await page.keyboard.press('Enter'); await sleep(120);
+  ok(await st(page, () => window.__exit0.state().phase === 'play' && document.getElementById('ov-why').classList.contains('hidden')), `${tag}: Enter on the focused "Back to the rush" button closes the "${kick}" card`);
+}
+async function enterKey(page, tag) {
+  await newRound(page);
+  await st(page, () => { const S = window.__exit0.state(); S.hot = window.EXPRESS.find((e) => e.a[0] === 'skopeo'); S.used.add(S.hot); window.__exit0.render(); });
+  await st(page, () => window.__exit0.skip(20500));
+  await enterOnWhy(page, tag, 'Express missed');
+  // solve one other clue, then the comeback is next
+  const other = await st(page, () => { const S = window.__exit0.state(); S.hot = window.EXPRESS.find((e) => !e.need && e.t === 1 && !S.reserved.has(e.a[0]) && !S.list.some((l) => l.name === e.a[0]) && e.a[0] !== 'skopeo'); S.hotRedo = false; window.__exit0.render(); return S.hot.a[0]; });
+  await type(page, other);
+  const back = await st(page, () => { const S = window.__exit0.state(); return S.hotRedo && S.hot.a[0] === 'skopeo'; });
+  ok(back, `${tag}: (enter test) the missed clue comes back`);
+  await st(page, () => window.__exit0.skip(20500));
+  await enterOnWhy(page, tag, 'Second try missed');
+}
+
 async function resultsText(page) {
   await page.waitForFunction(() => window.__exit0.state().phase === 'results', { timeout: 5000 });
   return st(page, () => ({ kick: document.getElementById('r-kick').textContent, can: [...document.querySelectorAll('#r-can li')].map((l) => l.textContent),
@@ -133,6 +155,7 @@ async function endScreen(page, tag) {
   await st(page, () => { const S = window.__exit0.state(); S.hot = window.EXPRESS.find((e) => e.a[0] === 'ansible-vault'); window.__exit0.render(); window.__exit0.skip(20500); });
   await page.waitForFunction(() => window.__exit0.state().phase === 'why', { timeout: 3000 });
   await closeWhy(page);
+  await st(page, () => { window.__exit0.state().hot = null; }); // a random next clue could have oc as its answer
   await type(page, 'oc');
   await st(page, () => window.__exit0.end());
   let r = await resultsText(page);
@@ -226,6 +249,7 @@ async function forms(page, tag) {
       await forms(page, tag);
       await rules(page, tag);
       await comeback(page, tag);
+      await enterKey(page, tag);
       await endScreen(page, tag);
       const bot = await promptFollower(page, tag);
       await knower(page, tag, bot);

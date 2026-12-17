@@ -1499,7 +1499,7 @@ window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm'
   $('stage').addEventListener('pointerdown', () => { if (S.phase === 'play' || S.phase === 'count') setTimeout(() => $('cmd').focus(), 0); });
   addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { if (S.phase === 'play') pause(); else if (S.phase === 'pause') resume(); else if (S.phase === 'why') closeWhy(); e.preventDefault(); return; }
-    if (e.key === 'Enter' && S.phase === 'why') { if (document.activeElement !== $('b-why')) closeWhy(); e.preventDefault(); return; }
+    if (e.key === 'Enter' && S.phase === 'why') { closeWhy(); e.preventDefault(); return; } // closeWhy keeps the WHY_GUARD; preventDefault stops a second click
     if (e.key === 'Enter') {
       if (S.phase === 'title' && document.activeElement && document.activeElement.tagName !== 'BUTTON') { startGame(); e.preventDefault(); }
       else if (S.phase === 'results' && performance.now() - S.resultsAt > 900 && document.activeElement && document.activeElement.tagName !== 'BUTTON') { startGame(); e.preventDefault(); }
