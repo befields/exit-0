@@ -425,11 +425,11 @@ window.BANK = {
   oc: ['ocp', 'the OpenShift command line'],
   kubectl: ['ocp', 'the Kubernetes command line; oc includes it'],
   helm: ['ocp', 'installs packaged apps (charts) on a cluster'],
-  odo: ['ocp', 'the OpenShift developer CLI: deprecated in October 2025, end of life since March 2026'],
+  odo: ['ocp', 'the retired OpenShift developer CLI: deprecated in October 2025, end of life since March 2026'],
   kn: ['ocp', 'the Knative CLI for OpenShift Serverless'],
   tkn: ['ocp', 'the Tekton CLI for OpenShift Pipelines'],
   argocd: ['ocp', 'the Argo CD CLI for OpenShift GitOps'],
-  opm: ['ocp', 'builds catalogs of Operators'],
+  opm: ['ocp', 'builds and maintains catalogs of Operators'],
   'operator-sdk': ['ocp', 'builds Kubernetes Operators'],
   kustomize: ['ocp', 'patches Kubernetes YAML without templates'],
   'openshift-install': ['ocp', 'installs an OpenShift cluster'],
@@ -437,7 +437,7 @@ window.BANK = {
   roxctl: ['ocp', 'the CLI for Red Hat Advanced Cluster Security'],
   virtctl: ['ocp', 'controls VMs on OpenShift Virtualization'],
   istioctl: ['ocp', 'the Istio CLI behind OpenShift Service Mesh'],
-  crc: ['ocp', 'runs OpenShift Local on your laptop'],
+  crc: ['ocp', 'runs a single-node OpenShift cluster on your laptop (OpenShift Local)'],
   rosa: ['ocp', 'creates and manages Red Hat OpenShift Service on AWS'],
   ocm: ['ocp', 'the OpenShift Cluster Manager CLI'],
   kubeadm: ['ocp', 'bootstraps a plain Kubernetes cluster (OpenShift uses its own installer)'],
@@ -460,7 +460,7 @@ window.BANK = {
   'ansible-test': ['ans', 'tests Ansible collections'],
   'ansible-creator': ['ans', 'scaffolds new collections and playbook projects'],
   'ansible-rulebook': ['ans', 'runs Event-Driven Ansible rulebooks'],
-  molecule: ['ans', 'tests Ansible roles and collections'],
+  molecule: ['ans', 'tests Ansible roles, playbooks and collections'],
   awx: ['ans', 'the CLI for AWX, the upstream project of the automation controller']
 };
 
@@ -612,12 +612,12 @@ window.FORMS = {
   kubectl: ['kubectl get pods|pod|po', 'kubectl apply|describe|logs|delete|exec|create'],
   helm: ['helm install RELEASE CHART', 'helm list|upgrade|uninstall|rollback', 'helm repo add NAME URL'], odo: ['odo dev', 'odo init|deploy'],
   kn: ['kn service create NAME --image IMAGE', 'kn service list'], tkn: ['tkn pipeline start PIPELINE', 'tkn pipeline|pipelinerun|taskrun list|logs'],
-  argocd: ['argocd app sync APP', 'argocd app list|get', 'argocd login'], opm: ['opm render BUNDLE', 'opm init|validate|serve'],
+  argocd: ['argocd app sync APP', 'argocd app list|get', 'argocd login'], opm: ['opm render IMAGE', 'opm init|validate|serve'],
   'operator-sdk': ['operator-sdk init', 'operator-sdk create api', 'operator-sdk bundle validate'], kustomize: ['kustomize build DIR'],
   'openshift-install': ['openshift-install create cluster', 'openshift-install create install-config|manifests|ignition-configs'],
-  'oc-mirror': ['oc mirror --config IMAGESET.yaml docker://REGISTRY', 'oc-mirror --config IMAGESET.yaml docker://REGISTRY'],
-  roxctl: ['roxctl image check --image IMAGE', 'roxctl image scan --image IMAGE', 'roxctl deployment check'],
-  virtctl: ['virtctl console VM', 'virtctl start|stop|restart|ssh VM'], istioctl: ['istioctl analyze', 'istioctl proxy-status'],
+  'oc-mirror': ['oc mirror -c IMAGESET.yaml --workspace file://DIR docker://REGISTRY --v2', 'oc mirror -c IMAGESET.yaml file://DIR --v2', 'oc mirror --config IMAGESET.yaml docker://REGISTRY', 'oc-mirror --config IMAGESET.yaml docker://REGISTRY'],
+  roxctl: ['roxctl image check --image IMAGE', 'roxctl image scan --image IMAGE', 'roxctl deployment check --file DEPLOYMENT.yaml'],
+  virtctl: ['virtctl console VM', 'virtctl start|stop|restart VM', 'virtctl ssh USER@vm/NAME'], istioctl: ['istioctl analyze', 'istioctl proxy-status'],
   crc: ['crc start', 'crc setup|stop|status|delete'], rosa: ['rosa create cluster', 'rosa login', 'rosa list clusters'],
   ocm: ['ocm login', 'ocm list clusters'], kubeadm: ['kubeadm init', 'kubeadm join'], minikube: ['minikube start', 'minikube stop|status|delete'],
   kind: ['kind create cluster', 'kind delete cluster'],
@@ -632,7 +632,7 @@ window.FORMS = {
   'ansible-pull': ['ansible-pull -U REPO_URL'], 'ansible-console': ['ansible-console -i INVENTORY'], 'ansible-test': ['ansible-test sanity', 'ansible-test units|integration'],
   'ansible-creator': ['ansible-creator init collection NAMESPACE.NAME', 'ansible-creator init playbook|execution_env'],
   'ansible-rulebook': ['ansible-rulebook -r RULEBOOK.yml -i INVENTORY'], molecule: ['molecule test', 'molecule create|converge|verify|destroy'],
-  awx: ['awx job_templates list', 'awx job_templates launch', 'awx login']
+  awx: ['awx job_templates list', 'awx job_templates launch']
 };
 
 // Commands typed under another name: mkfs.xfs is mkfs, `oc mirror` is the oc-mirror plugin.
