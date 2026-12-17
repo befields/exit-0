@@ -257,78 +257,95 @@ Every command, one-liner, common form and Express clue the game shows, with wher
 
 ## Express clues
 
-Each clue's answer and form come from the command rows above; the clue restates that command's job. Clue claims about a product or a workflow were checked against the page listed for the answer.
+Each clue's answer and form come from the command rows above; the clue restates that command's job (for the everyday Linux tier, the one-liner checked against the man page). Clue claims about a product or a workflow were checked against the page listed for the answer.
+
+Tiers: 1 everyday Linux (×2, length hint), 2 common Red Hat tools (×3), 3 the tool and its common form (×4), 4 deep cuts for specialists, after six solves (×5).
 
 | Tier | Clue | Answer |
 | --- | --- | --- |
-| 1 | Run and manage containers on RHEL with no background daemon. | `podman` |
-| 1 | Copy an image from one registry to another without pulling it into local storage. | `skopeo` |
-| 1 | Make an OCI image from a Containerfile, without a daemon, on RHEL. | `buildah` |
-| 1 | The OpenShift command line: log in, create projects, look at pods. | `oc` |
-| 1 | Install a packaged app, called a chart, on a Kubernetes cluster. | `helm` |
-| 1 | Run a YAML file of Ansible plays against the hosts in your inventory. | `ansible-playbook` |
-| 1 | Install Ansible collections and roles that someone else published. | `ansible-galaxy` |
-| 1 | Encrypt an Ansible file of secrets so it can sit safely in Git. | `ansible-vault` |
-| 1 | Start, stop, enable or check a service on a systemd host. | `systemctl` |
-| 1 | Read the log that systemd keeps, filtered by service or by boot. | `journalctl` |
-| 1 | Install, update or remove software packages on RHEL. | `dnf` or `yum` |
-| 1 | Open a port or allow a service through the zone-based packet filter on RHEL. | `firewall-cmd` |
-| 1 | Set up a network connection from the terminal with NetworkManager. | `nmcli` |
-| 1 | Register a RHEL system with Red Hat and see which repositories are enabled. | `subscription-manager` |
-| 1 | Set the time zone or turn network time sync on. | `timedatectl` |
-| 1 | Open a container that holds your dev tools, without changing the host OS. | `toolbox` |
-| 1 | The upstream Kubernetes command line (oc includes everything it does). | `kubectl` |
-| 1 | Start a pipeline run and follow its logs in OpenShift Pipelines (Tekton). | `tkn` |
-| 1 | Sync an app to the state in Git, from the terminal, in OpenShift GitOps. | `argocd` |
-| 1 | Start, stop or open the console of a virtual machine running on OpenShift. | `virtctl` |
-| 1 | Run a small single-node OpenShift cluster on your laptop (OpenShift Local). | `crc` |
-| 2 | Run a play inside an execution environment and browse the results in a text UI. | `ansible-navigator` |
-| 2 | Package Python libraries, collections and system packages into an execution environment image. | `ansible-builder` |
-| 2 | Catch mistakes and style problems in your YAML automation before it runs. | `ansible-lint` |
-| 2 | React to an event, like an alert from monitoring, by running automation on its own. | `ansible-rulebook` |
-| 2 | Look up every option a module accepts without leaving the terminal. | `ansible-doc` |
-| 2 | Copy release and Operator images into a registry for a cluster with no internet access. | `oc-mirror` |
-| 2 | Check an image against your Advanced Cluster Security policies from a CI job. | `roxctl` |
-| 2 | Deploy a service that scales to zero when nobody calls it (OpenShift Serverless). | `kn` |
-| 2 | Build a file-based catalog of Operator bundles for a cluster to install from. | `opm` |
-| 2 | Let a web server listen on a non-standard port under SELinux, and keep it that way. | `semanage` |
-| 2 | Files you moved carry the wrong SELinux label. Put the default labels back. | `restorecon` |
-| 2 | Show the full SELinux picture: mode, loaded policy and more, not just the mode. | `sestatus` |
-| 2 | Switch the host to a performance profile made for a database or a VM host. | `tuned-adm` |
-| 2 | Upgrade a RHEL host to the next major version in place. | `leapp` |
-| 2 | Scan a system against a security profile such as a DISA STIG or a CIS benchmark. | `oscap` |
-| 2 | Move a host to a new OS image that was built like a container image. | `bootc` |
-| 2 | Send this host’s system data to Red Hat Lightspeed so it can flag risks. | `insights-client` |
-| 2 | Which process is listening on port 443? Show the listening sockets. | `ss` or `lsof` |
-| 2 | Look at the containers on an OpenShift node from below the API, through CRI-O. | `crictl` |
-| 2 | Add a kernel argument to every boot entry. | `grubby` |
-| 2 | Rebuild the initial RAM disk the kernel boots with. | `dracut` |
-| 2 | Collect a diagnostic archive to attach to a support case. | `sos` |
-| 2 | Spin up throwaway instances to test a role, then destroy them. | `molecule` |
-| 2 | Copy only what changed between two folders, locally or over SSH. | `rsync` |
-| 3 | List the pods in your current OpenShift project. | `oc` or `kubectl` + `get pods\|pod\|po` |
-| 3 | Read what a pod printed to its output. | `oc` or `kubectl` + `logs` |
-| 3 | Create a new OpenShift project to work in. | `oc` + `new-project` |
-| 3 | List the containers that are running right now. | `podman` or `docker` + `ps` |
-| 3 | Start a new container from an image. | `podman` or `docker` + `run` |
-| 3 | Check whether a service is running and see its latest log lines. | `systemctl` + `status` |
-| 3 | Read the log of one service only. | `journalctl` + `-u` |
-| 3 | Follow the system log live as new lines arrive. | `journalctl` + `-f` |
-| 3 | Install a package from the enabled repositories. | `dnf` or `yum` + `install` |
-| 3 | Dry-run your automation: report what would change without changing anything. | `ansible-playbook` + `--check\|-C` |
-| 3 | Lock a vars file that holds a password behind a passphrase. | `ansible-vault` + `encrypt\|create` |
-| 3 | Fetch one collection by name from the community hub. | `ansible-galaxy` + `collection install` |
-| 3 | Run a playbook inside an execution environment. | `ansible-navigator` + `run` |
-| 3 | Unpack the compressed archive release-1.4.tgz. | `tar` + `-xf` |
-| 3 | Show the TCP ports this host is listening on. | `ss` + `-tl` |
-| 3 | Read an image’s labels and digest in a registry without pulling it. | `skopeo` + `inspect` |
-| 3 | Allow the https service through the host’s packet filter. | `firewall-cmd` + `--add-service` |
-| 3 | Which installed package owns the file /etc/ssh/sshd_config? | `rpm` + `-qf` |
-| 3 | Make a script executable. | `chmod` + `+x\|u+x\|a+x\|755\|700\|775` |
-| 3 | Create a key pair for password-free logins to other hosts, of a modern type such as ed25519. | `ssh-keygen` + `-t` |
-| 3 | Copy a remote repository and all its history to your machine. | `git` + `clone` |
-| 3 | Install a chart as a named release. | `helm` + `install` |
-| 3 | Open the serial console of a VM on OpenShift Virtualization. | `virtctl` + `console` |
-| 3 | Fetch and stage the newest version of the host’s OS image. | `bootc` + `upgrade` |
-| 3 | Register this RHEL host with Red Hat. | `subscription-manager` + `register` |
-| 3 | Sync a GitOps application now instead of waiting for the next poll. | `argocd` + `app sync` |
+| 1 everyday Linux | Start, stop, enable or check a service on a systemd host. | `systemctl` |
+| 1 everyday Linux | Read the log that systemd keeps, filtered by service or by boot. | `journalctl` |
+| 1 everyday Linux | Install, update or remove software packages on RHEL. | `dnf` or `yum` |
+| 1 everyday Linux | Run and manage containers on RHEL with no background daemon. | `podman` |
+| 1 everyday Linux | Set the time zone or turn network time sync on. | `timedatectl` |
+| 1 everyday Linux | Copy only what changed between two folders, locally or over SSH. | `rsync` |
+| 1 everyday Linux | Log in to a remote server over an encrypted connection. | `ssh` |
+| 1 everyday Linux | Pack a folder into a single archive file, or unpack one. | `tar` |
+| 1 everyday Linux | Search a log file for every line that contains the word error. | `grep` |
+| 1 everyday Linux | Change who may read, write or run a file. | `chmod` |
+| 1 everyday Linux | Track changes to your code and share them through a repository. | `git` |
+| 1 everyday Linux | Look through a folder tree for every file bigger than 1 GB. | `find` |
+| 1 everyday Linux | Hand a file over to another user so it belongs to them. | `chown` |
+| 1 everyday Linux | How much space is left on each mounted file system? | `df` |
+| 1 everyday Linux | List the processes running on this host right now. | `ps` or `top` or `htop` |
+| 1 everyday Linux | Send a signal to a process to stop it. | `kill` |
+| 1 everyday Linux | Fetch a web page or call a REST API from the terminal. | `curl` |
+| 1 everyday Linux | Show the last lines of a log file, and keep watching for new ones. | `tail` |
+| 1 everyday Linux | Create a new user account on this host. | `useradd` |
+| 1 everyday Linux | Give this machine a new name, such as web01.example.com. | `hostnamectl` |
+| 1 everyday Linux | Show this host’s network addresses, links and routes. | `ip` |
+| 2 Red Hat tools | The OpenShift command line: log in, create projects, look at pods. | `oc` |
+| 2 Red Hat tools | The upstream Kubernetes command line (oc includes everything it does). | `kubectl` |
+| 2 Red Hat tools | Run a YAML file of Ansible plays against the hosts in your inventory. | `ansible-playbook` |
+| 2 Red Hat tools | Encrypt an Ansible file of secrets so it can sit safely in Git. | `ansible-vault` |
+| 2 Red Hat tools | Open a port or allow a service through the zone-based packet filter on RHEL. | `firewall-cmd` |
+| 2 Red Hat tools | Set up a network connection from the terminal with NetworkManager. | `nmcli` |
+| 2 Red Hat tools | Register a RHEL system with Red Hat and see which repositories are enabled. | `subscription-manager` |
+| 2 Red Hat tools | Install a packaged app, called a chart, on a Kubernetes cluster. | `helm` |
+| 2 Red Hat tools | Install Ansible collections and roles that someone else published. | `ansible-galaxy` |
+| 2 Red Hat tools | Copy an image from one registry to another without pulling it into local storage. | `skopeo` |
+| 2 Red Hat tools | Make an OCI image from a Containerfile, without a daemon, on RHEL. | `buildah` |
+| 2 Red Hat tools | Open a container that holds your dev tools, without changing the host OS. | `toolbox` |
+| 2 Red Hat tools | Run a play inside an execution environment and browse the results in a text UI. | `ansible-navigator` |
+| 2 Red Hat tools | Catch mistakes and style problems in your YAML automation before it runs. | `ansible-lint` |
+| 2 Red Hat tools | Look up every option a module accepts without leaving the terminal. | `ansible-doc` |
+| 2 Red Hat tools | Let a web server listen on a non-standard port under SELinux, and keep it that way. | `semanage` |
+| 2 Red Hat tools | Files you moved carry the wrong SELinux label. Put the default labels back. | `restorecon` |
+| 2 Red Hat tools | Show the full SELinux picture: mode, loaded policy and more, not just the mode. | `sestatus` |
+| 2 Red Hat tools | Collect a diagnostic archive to attach to a support case. | `sos` |
+| 2 Red Hat tools | Move a host to a new OS image that was built like a container image. | `bootc` |
+| 2 Red Hat tools | Which process is listening on port 443? Show the listening sockets. | `ss` or `lsof` |
+| 3 tool + form | List the pods in your current OpenShift project. | `oc get pods` or `kubectl get pods` |
+| 3 tool + form | Read what a pod printed to its output. | `oc logs` or `kubectl logs` |
+| 3 tool + form | Create a new OpenShift project to work in. | `oc new-project` |
+| 3 tool + form | List the containers that are running right now. | `podman ps` or `docker ps` |
+| 3 tool + form | Start a new container from an image. | `podman run` or `docker run` |
+| 3 tool + form | Check whether a service is running and see its latest log lines. | `systemctl status` |
+| 3 tool + form | Read the log of one service only. | `journalctl -u` |
+| 3 tool + form | Follow the system log live as new lines arrive. | `journalctl -f` |
+| 3 tool + form | Install a package from the enabled repositories. | `dnf install` or `yum install` |
+| 3 tool + form | Dry-run your automation: report what would change without changing anything. | `ansible-playbook --check` |
+| 3 tool + form | Lock a vars file that holds a password behind a passphrase. | `ansible-vault encrypt` |
+| 3 tool + form | Fetch one collection by name from the community hub. | `ansible-galaxy collection install` |
+| 3 tool + form | Run a playbook inside an execution environment. | `ansible-navigator run` |
+| 3 tool + form | Unpack the compressed archive release-1.4.tgz. | `tar -xf` |
+| 3 tool + form | Show the TCP ports this host is listening on. | `ss -tl` |
+| 3 tool + form | Read an image’s labels and digest in a registry without pulling it. | `skopeo inspect` |
+| 3 tool + form | Allow the https service through the host’s packet filter. | `firewall-cmd --add-service` |
+| 3 tool + form | Which installed package owns the file /etc/ssh/sshd_config? | `rpm -qf` |
+| 3 tool + form | Make a script executable. | `chmod +x` |
+| 3 tool + form | Create a key pair for password-free logins to other hosts, of a modern type such as ed25519. | `ssh-keygen -t` |
+| 3 tool + form | Copy a remote repository and all its history to your machine. | `git clone` |
+| 3 tool + form | Install a chart as a named release. | `helm install` |
+| 3 tool + form | Open the serial console of a VM on OpenShift Virtualization. | `virtctl console` |
+| 3 tool + form | Fetch and stage the newest version of the host’s OS image. | `bootc upgrade` |
+| 3 tool + form | Register this RHEL host with Red Hat. | `subscription-manager register` |
+| 3 tool + form | Sync a GitOps application now instead of waiting for the next poll. | `argocd app sync` |
+| 4 deep cut | Check an image against your Advanced Cluster Security policies from a CI job. | `roxctl` |
+| 4 deep cut | Build a file-based catalog of Operator bundles for a cluster to install from. | `opm` |
+| 4 deep cut | Copy release and Operator images into a registry for a cluster with no internet access. | `oc-mirror` |
+| 4 deep cut | Upgrade a RHEL host to the next major version in place. | `leapp` |
+| 4 deep cut | Rebuild the initial RAM disk the kernel boots with. | `dracut` |
+| 4 deep cut | Add a kernel argument to every boot entry. | `grubby` |
+| 4 deep cut | Start a pipeline run and follow its logs in OpenShift Pipelines (Tekton). | `tkn` |
+| 4 deep cut | Run a small single-node OpenShift cluster on your laptop (OpenShift Local). | `crc` |
+| 4 deep cut | Spin up throwaway instances to test a role, then destroy them. | `molecule` |
+| 4 deep cut | Deploy a service that scales to zero when nobody calls it (OpenShift Serverless). | `kn` |
+| 4 deep cut | React to an event, like an alert from monitoring, by running automation on its own. | `ansible-rulebook` |
+| 4 deep cut | Package Python libraries, collections and system packages into an execution environment image. | `ansible-builder` |
+| 4 deep cut | Switch the host to a performance profile made for a database or a VM host. | `tuned-adm` |
+| 4 deep cut | Look at the containers on an OpenShift node from below the API, through CRI-O. | `crictl` |
+| 4 deep cut | Send this host’s system data to Red Hat Lightspeed so it can flag risks. | `insights-client` |
+| 4 deep cut | Start, stop or open the console of a virtual machine running on OpenShift. | `virtctl` |
+| 4 deep cut | Sync an app to the state in Git, from the terminal, in OpenShift GitOps. | `argocd` |
+| 4 deep cut | Scan a system against a security profile such as a DISA STIG or a CIS benchmark. | `oscap` |

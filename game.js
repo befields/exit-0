@@ -34,10 +34,11 @@
       tierHits: 0, missed: [], shortMiss: [], typos: [], formDone: new Set() };
   }
   function pickHot(typed, cur) { return pickClue({ typed, used: new Set(), tierHits: 0, formDone: new Set() }, cur); }
-  function tierNow(st) { return Math.min(3, 1 + Math.floor(st.tierHits / 2)); }
+  function tierNow(st) { return Math.min(4, 1 + Math.floor(st.tierHits / 2)); } // 0-1 solves: tier 1, 2-3: 2, 4-5: 3, 6+: deep cuts
   function pickClue(st, cur) {
     const ok = (e) => e !== cur && !st.used.has(e) && (e.t === 3 ? !st.formDone.has(e) : !e.a.some((a) => st.typed.has(a)));
     let opts = EXPRESS.filter((e) => e.t === tierNow(st) && ok(e));
+    if (!opts.length) opts = EXPRESS.filter((e) => e.t <= tierNow(st) && ok(e)); // never a deep cut early
     if (!opts.length) opts = EXPRESS.filter(ok);
     return opts.length ? opts[Math.floor(Math.random() * opts.length)] : null;
   }
@@ -180,16 +181,20 @@
     renderClue();
   }
   // the express describes a job, never the tool's name; tier 1 and second tries show the answer's length
-  const clueKey = () => S.hot ? S.hot.c + (S.hotRedo ? '#2' : '') : '';
+  // halfway through its time, every clue shows the answer's first letter
+  const halfway = () => !!(S.hot && S.phase === 'play' && performance.now() - S.hotSince > HOT_EVERY / 2);
+  const clueKey = () => S.hot ? S.hot.c + (S.hotRedo ? '#2' : '') + (halfway() ? '#h' : '') : '';
   function renderClue() {
     if ($('hot').dataset.c === clueKey()) return;
     $('hot').dataset.c = clueKey();
-    const c = S.hot;
+    const c = S.hot, half = halfway();
     $('hot').textContent = c ? c.c : 'Every express is on your train!';
-    $('hotlbl').textContent = !c ? 'NEXT EXPRESS' : S.hotRedo ? 'SECOND TRY ×1' : `NEXT EXPRESS ×${c.t + 1}`;
-    const showLen = c && (c.t === 1 || S.hotRedo);
-    $('hotlen').textContent = !c ? '' : (showLen ? c.a[0].replace(/[^-]/g, '_') : '') + (c.need ? (showLen ? ' + FORM' : 'NAME + FORM') : '');
-    $('hotlen').setAttribute('aria-label', !c ? '' : (showLen ? c.a[0].length + ' characters' : '') + (c.need ? ', name and common form' : ''));
+    $('hotlbl').textContent = !c ? 'NEXT EXPRESS' : S.hotRedo ? 'SECOND TRY ×1' : c.t === 4 ? 'DEEP CUT ×5' : `NEXT EXPRESS ×${c.t + 1}`;
+    $('hotjob').textContent = !c ? '' : c.need ? 'Type the tool and its common form for this job:' : 'Type the tool for this job:';
+    const showLen = c && (c.t === 1 || S.hotRedo), a = c ? c.a[0] : '';
+    const word = showLen ? (half ? a[0] : '') + a.slice(half ? 1 : 0).replace(/[^-]/g, '_') : half ? a[0] + '…' : '';
+    $('hotlen').textContent = !c ? '' : word + (c.need ? (word ? ' + FORM' : 'NAME + FORM') : '');
+    $('hotlen').setAttribute('aria-label', !c ? '' : [showLen ? a.length + ' characters' : '', half ? 'starts with ' + a[0] : '', c.need ? 'name and common form' : ''].filter(Boolean).join(', '));
     $('console').querySelector('.hot').classList.toggle('redo', !!(c && S.hotRedo));
   }
 
@@ -403,7 +408,7 @@
     S.prompted.add(w);
     AUD.express();
     let msg = `★ Express${redo ? ' second try' : ''}! ${c.need ? w + ' ' + showForm(c.need) : w} · ${BANK[w][1]}`;
-    if (tierNow(S) > before) msg += tierNow(S) === 2 ? ' · Express tier 2: no length hint now, ×3' : ' · Express tier 3: name the tool AND its common form, ×4';
+    if (tierNow(S) > before) msg += [, , ' · Express tier 2: Red Hat tools, no length hint, ×3', ' · Express tier 3: name the tool AND its common form, ×4', ' · Deep cuts: specialist tools, ×5'][tierNow(S)];
     nextClue(now);
     afterHit(w, pts, true, msg, now);
   }
@@ -504,6 +509,7 @@
       if (S.mult > 1 && now - S.lastHit > COMBO_GAP) { S.mult = 1; renderSigns(); $('fb').textContent = ''; }
       if (S.hot && now - S.hotSince > HOT_EVERY && S.remain > 0) return missExpress(now);
       $('hotbar').style.width = S.hot ? Math.max(0, 1 - (now - S.hotSince) / HOT_EVERY) * 100 + '%' : '0%';
+      renderClue(); // cheap: redraws only when the clue or its halfway hint changes
       updateClock();
       if (S.remain <= 0) return endGame();
       raf = requestAnimationFrame(t);
@@ -625,7 +631,7 @@
   addEventListener('pointerdown', firstTouch); addEventListener('keydown', firstTouch);
   toTitle();
   // test hooks: skip(ms) moves the round clock on, as if that much time had passed
-  window.__exit0 = { submit, state: () => S, start: startGame, end: endGame, closeWhy, render: () => { $('hot').dataset.c = '-'; renderSigns(); },
+  window.__exit0 = { submit, state: () => S, start: startGame, end: endGame, closeWhy, tier: () => tierNow(S), next: () => nextClue(performance.now()), render: () => { $('hot').dataset.c = '-'; renderSigns(); },
     match: (raw) => { const p = parse(raw); return p && { name: p.name, form: matchForm(p) }; },
     skip: (ms) => { S.start -= ms; S.hotSince -= ms; S.lastHit -= ms; } };
 })();

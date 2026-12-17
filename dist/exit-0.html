@@ -105,6 +105,7 @@ svg.hall { position: absolute; inset: 0; width: 100%; height: 100%; }
 .console .hot { flex: none; width: 420px; display: grid; gap: 4px; text-align: left; padding: 8px 12px 9px; border-radius: 10px; background: linear-gradient(#2a2208, #171204); box-shadow: inset 0 0 0 2px #6b5410, 0 0 18px rgba(255,190,0,.25); }
 .console .hot small { display: flex; justify-content: space-between; gap: 8px; font: 800 11px "Red Hat Text"; letter-spacing: .2em; color: #ffdd77; white-space: nowrap; }
 .console .hot small em { font: 700 12px "Red Hat Mono"; font-style: normal; letter-spacing: .12em; color: #ffcc17; }
+.console .hot .hotjob { font: 600 11px "Red Hat Text"; color: #e8c766; margin-bottom: -3px; }
 .console .hot .clue { font: 600 14px/1.25 "Red Hat Text"; color: #fff3cc; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
 .console .hotbar { display: block; height: 3px; border-radius: 2px; background: #3a2e0a; overflow: hidden; }
 .console .hotbar b { display: block; height: 100%; width: 100%; background: #ffcc17; }
@@ -464,57 +465,56 @@ window.BANK = {
   awx: ['ans', 'the CLI for AWX, the upstream project of the automation controller']
 };
 
-// The Next Express: a job is described and the player names the tool. Tier 1 shows the answer's length;
-// tier 2 hides it; tier 3 asks for the tool and its common form (need: the words after the name).
-// No clue uses the answer's name or a part of it (tier 1 may say "Ansible"); tests/learning.cjs checks this.
+// The Next Express: a job is described and the player names the tool. Tiers climb with first-try solves:
+// 1 everyday Linux (shows the answer's length, x2), 2 common Red Hat tools (x3), 3 the tool and its common
+// form (need: the words after the name, x4), 4 deep cuts for specialists, only after six solves (x5).
+// Every clue shows the answer's first letter halfway through its time.
+// No clue uses the answer's name or a part of it (the family name "Ansible" is fine); tests/learning.cjs checks this.
 // a: accepted answers (first is the one shown).
 window.EXPRESS = [
-  { t: 1, a: ['podman'], c: 'Run and manage containers on RHEL with no background daemon.' },
-  { t: 1, a: ['skopeo'], c: 'Copy an image from one registry to another without pulling it into local storage.' },
-  { t: 1, a: ['buildah'], c: 'Make an OCI image from a Containerfile, without a daemon, on RHEL.' },
-  { t: 1, a: ['oc'], c: 'The OpenShift command line: log in, create projects, look at pods.' },
-  { t: 1, a: ['helm'], c: 'Install a packaged app, called a chart, on a Kubernetes cluster.' },
-  { t: 1, a: ['ansible-playbook'], c: 'Run a YAML file of Ansible plays against the hosts in your inventory.' },
-  { t: 1, a: ['ansible-galaxy'], c: 'Install Ansible collections and roles that someone else published.' },
-  { t: 1, a: ['ansible-vault'], c: 'Encrypt an Ansible file of secrets so it can sit safely in Git.' },
   { t: 1, a: ['systemctl'], c: 'Start, stop, enable or check a service on a systemd host.' },
   { t: 1, a: ['journalctl'], c: 'Read the log that systemd keeps, filtered by service or by boot.' },
   { t: 1, a: ['dnf', 'yum'], c: 'Install, update or remove software packages on RHEL.' },
-  { t: 1, a: ['firewall-cmd'], c: 'Open a port or allow a service through the zone-based packet filter on RHEL.' },
-  { t: 1, a: ['nmcli'], c: 'Set up a network connection from the terminal with NetworkManager.' },
-  { t: 1, a: ['subscription-manager'], c: 'Register a RHEL system with Red Hat and see which repositories are enabled.' },
+  { t: 1, a: ['podman'], c: 'Run and manage containers on RHEL with no background daemon.' },
   { t: 1, a: ['timedatectl'], c: 'Set the time zone or turn network time sync on.' },
-  { t: 1, a: ['toolbox'], c: 'Open a container that holds your dev tools, without changing the host OS.' },
-  { t: 1, a: ['kubectl'], c: 'The upstream Kubernetes command line (oc includes everything it does).' },
-  { t: 1, a: ['tkn'], c: 'Start a pipeline run and follow its logs in OpenShift Pipelines (Tekton).' },
-  { t: 1, a: ['argocd'], c: 'Sync an app to the state in Git, from the terminal, in OpenShift GitOps.' },
-  { t: 1, a: ['virtctl'], c: 'Start, stop or open the console of a virtual machine running on OpenShift.' },
-  { t: 1, a: ['crc'], c: 'Run a small single-node OpenShift cluster on your laptop (OpenShift Local).' },
+  { t: 1, a: ['rsync'], c: 'Copy only what changed between two folders, locally or over SSH.' },
+  { t: 1, a: ['ssh'], c: 'Log in to a remote server over an encrypted connection.' },
+  { t: 1, a: ['tar'], c: 'Pack a folder into a single archive file, or unpack one.' },
+  { t: 1, a: ['grep'], c: 'Search a log file for every line that contains the word error.' },
+  { t: 1, a: ['chmod'], c: 'Change who may read, write or run a file.' },
+  { t: 1, a: ['git'], c: 'Track changes to your code and share them through a repository.' },
+  { t: 1, a: ['find'], c: 'Look through a folder tree for every file bigger than 1 GB.' },
+  { t: 1, a: ['chown'], c: 'Hand a file over to another user so it belongs to them.' },
+  { t: 1, a: ['df'], c: 'How much space is left on each mounted file system?' },
+  { t: 1, a: ['ps', 'top', 'htop'], c: 'List the processes running on this host right now.' },
+  { t: 1, a: ['kill'], c: 'Send a signal to a process to stop it.' },
+  { t: 1, a: ['curl'], c: 'Fetch a web page or call a REST API from the terminal.' },
+  { t: 1, a: ['tail'], c: 'Show the last lines of a log file, and keep watching for new ones.' },
+  { t: 1, a: ['useradd'], c: 'Create a new user account on this host.' },
+  { t: 1, a: ['hostnamectl'], c: 'Give this machine a new name, such as web01.example.com.' },
+  { t: 1, a: ['ip'], c: 'Show this host\u2019s network addresses, links and routes.' },
 
+  { t: 2, a: ['oc'], c: 'The OpenShift command line: log in, create projects, look at pods.' },
+  { t: 2, a: ['kubectl'], c: 'The upstream Kubernetes command line (oc includes everything it does).' },
+  { t: 2, a: ['ansible-playbook'], c: 'Run a YAML file of Ansible plays against the hosts in your inventory.' },
+  { t: 2, a: ['ansible-vault'], c: 'Encrypt an Ansible file of secrets so it can sit safely in Git.' },
+  { t: 2, a: ['firewall-cmd'], c: 'Open a port or allow a service through the zone-based packet filter on RHEL.' },
+  { t: 2, a: ['nmcli'], c: 'Set up a network connection from the terminal with NetworkManager.' },
+  { t: 2, a: ['subscription-manager'], c: 'Register a RHEL system with Red Hat and see which repositories are enabled.' },
+  { t: 2, a: ['helm'], c: 'Install a packaged app, called a chart, on a Kubernetes cluster.' },
+  { t: 2, a: ['ansible-galaxy'], c: 'Install Ansible collections and roles that someone else published.' },
+  { t: 2, a: ['skopeo'], c: 'Copy an image from one registry to another without pulling it into local storage.' },
+  { t: 2, a: ['buildah'], c: 'Make an OCI image from a Containerfile, without a daemon, on RHEL.' },
+  { t: 2, a: ['toolbox'], c: 'Open a container that holds your dev tools, without changing the host OS.' },
   { t: 2, a: ['ansible-navigator'], c: 'Run a play inside an execution environment and browse the results in a text UI.' },
-  { t: 2, a: ['ansible-builder'], c: 'Package Python libraries, collections and system packages into an execution environment image.' },
   { t: 2, a: ['ansible-lint'], c: 'Catch mistakes and style problems in your YAML automation before it runs.' },
-  { t: 2, a: ['ansible-rulebook'], c: 'React to an event, like an alert from monitoring, by running automation on its own.' },
   { t: 2, a: ['ansible-doc'], c: 'Look up every option a module accepts without leaving the terminal.' },
-  { t: 2, a: ['oc-mirror'], c: 'Copy release and Operator images into a registry for a cluster with no internet access.' },
-  { t: 2, a: ['roxctl'], c: 'Check an image against your Advanced Cluster Security policies from a CI job.' },
-  { t: 2, a: ['kn'], c: 'Deploy a service that scales to zero when nobody calls it (OpenShift Serverless).' },
-  { t: 2, a: ['opm'], c: 'Build a file-based catalog of Operator bundles for a cluster to install from.' },
   { t: 2, a: ['semanage'], c: 'Let a web server listen on a non-standard port under SELinux, and keep it that way.' },
   { t: 2, a: ['restorecon'], c: 'Files you moved carry the wrong SELinux label. Put the default labels back.' },
   { t: 2, a: ['sestatus'], c: 'Show the full SELinux picture: mode, loaded policy and more, not just the mode.' },
-  { t: 2, a: ['tuned-adm'], c: 'Switch the host to a performance profile made for a database or a VM host.' },
-  { t: 2, a: ['leapp'], c: 'Upgrade a RHEL host to the next major version in place.' },
-  { t: 2, a: ['oscap'], c: 'Scan a system against a security profile such as a DISA STIG or a CIS benchmark.' },
-  { t: 2, a: ['bootc'], c: 'Move a host to a new OS image that was built like a container image.' },
-  { t: 2, a: ['insights-client'], c: 'Send this host\u2019s system data to Red Hat Lightspeed so it can flag risks.' },
-  { t: 2, a: ['ss', 'lsof'], c: 'Which process is listening on port 443? Show the listening sockets.' },
-  { t: 2, a: ['crictl'], c: 'Look at the containers on an OpenShift node from below the API, through CRI-O.' },
-  { t: 2, a: ['grubby'], c: 'Add a kernel argument to every boot entry.' },
-  { t: 2, a: ['dracut'], c: 'Rebuild the initial RAM disk the kernel boots with.' },
   { t: 2, a: ['sos'], c: 'Collect a diagnostic archive to attach to a support case.' },
-  { t: 2, a: ['molecule'], c: 'Spin up throwaway instances to test a role, then destroy them.' },
-  { t: 2, a: ['rsync'], c: 'Copy only what changed between two folders, locally or over SSH.' },
+  { t: 2, a: ['bootc'], c: 'Move a host to a new OS image that was built like a container image.' },
+  { t: 2, a: ['ss', 'lsof'], c: 'Which process is listening on port 443? Show the listening sockets.' },
 
   { t: 3, a: ['oc', 'kubectl'], need: 'get pods|pod|po', c: 'List the pods in your current OpenShift project.' },
   { t: 3, a: ['oc', 'kubectl'], need: 'logs', c: 'Read what a pod printed to its output.' },
@@ -541,7 +541,26 @@ window.EXPRESS = [
   { t: 3, a: ['virtctl'], need: 'console', c: 'Open the serial console of a VM on OpenShift Virtualization.' },
   { t: 3, a: ['bootc'], need: 'upgrade', c: 'Fetch and stage the newest version of the host\u2019s OS image.' },
   { t: 3, a: ['subscription-manager'], need: 'register', c: 'Register this RHEL host with Red Hat.' },
-  { t: 3, a: ['argocd'], need: 'app sync', c: 'Sync a GitOps application now instead of waiting for the next poll.' }
+  { t: 3, a: ['argocd'], need: 'app sync', c: 'Sync a GitOps application now instead of waiting for the next poll.' },
+
+  { t: 4, a: ['roxctl'], c: 'Check an image against your Advanced Cluster Security policies from a CI job.' },
+  { t: 4, a: ['opm'], c: 'Build a file-based catalog of Operator bundles for a cluster to install from.' },
+  { t: 4, a: ['oc-mirror'], c: 'Copy release and Operator images into a registry for a cluster with no internet access.' },
+  { t: 4, a: ['leapp'], c: 'Upgrade a RHEL host to the next major version in place.' },
+  { t: 4, a: ['dracut'], c: 'Rebuild the initial RAM disk the kernel boots with.' },
+  { t: 4, a: ['grubby'], c: 'Add a kernel argument to every boot entry.' },
+  { t: 4, a: ['tkn'], c: 'Start a pipeline run and follow its logs in OpenShift Pipelines (Tekton).' },
+  { t: 4, a: ['crc'], c: 'Run a small single-node OpenShift cluster on your laptop (OpenShift Local).' },
+  { t: 4, a: ['molecule'], c: 'Spin up throwaway instances to test a role, then destroy them.' },
+  { t: 4, a: ['kn'], c: 'Deploy a service that scales to zero when nobody calls it (OpenShift Serverless).' },
+  { t: 4, a: ['ansible-rulebook'], c: 'React to an event, like an alert from monitoring, by running automation on its own.' },
+  { t: 4, a: ['ansible-builder'], c: 'Package Python libraries, collections and system packages into an execution environment image.' },
+  { t: 4, a: ['tuned-adm'], c: 'Switch the host to a performance profile made for a database or a VM host.' },
+  { t: 4, a: ['crictl'], c: 'Look at the containers on an OpenShift node from below the API, through CRI-O.' },
+  { t: 4, a: ['insights-client'], c: 'Send this host\u2019s system data to Red Hat Lightspeed so it can flag risks.' },
+  { t: 4, a: ['virtctl'], c: 'Start, stop or open the console of a virtual machine running on OpenShift.' },
+  { t: 4, a: ['argocd'], c: 'Sync an app to the state in Git, from the terminal, in OpenShift GitOps.' },
+  { t: 4, a: ['oscap'], c: 'Scan a system against a security profile such as a DISA STIG or a CIS benchmark.' }
 ];
 
 // ---------- Common forms ----------
@@ -813,7 +832,7 @@ window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm'
     <span class="ps">$</span>
     <input id="cmd" aria-label="Type a command and press Enter" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40">
     <span class="fb" id="fb" aria-hidden="true"></span>
-    <span class="hot"><small><span id="hotlbl">NEXT EXPRESS ×2</span> <em id="hotlen"></em></small><span class="clue" id="hot"></span><i class="hotbar"><b id="hotbar"></b></i></span>
+    <span class="hot"><small><span id="hotlbl">NEXT EXPRESS ×2</span> <em id="hotlen"></em></small><span class="hotjob" id="hotjob">Type the tool for this job:</span><span class="clue" id="hot"></span><i class="hotbar"><b id="hotbar"></b></i></span>
   </form>
   <div class="abs hint" id="hint"><b>Enter</b> send &nbsp; <b>Esc</b> pause</div>
   <div class="abs big" id="big" aria-hidden="true"></div>
@@ -845,7 +864,7 @@ window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm'
       <li><span class="n">1</span><div><b>Type a real command, press Enter.</b> Each new one adds a carriage and the board says what it does: <code>pwd</code>, <code>podman</code>, <code>ansible-playbook</code>… Names of one or two letters need their form: <code>ls -l</code>, <code>oc get pods</code>.</div></li>
       <li><span class="n">2</span><div><b>Container, OpenShift and Ansible CLIs score most.</b> Type a command's common form (<code>systemctl status sshd</code>) for a <span class="gold">form bonus</span>.</div></li>
       <li><span class="n">3</span><div><b>Hit a line's target for +10 seconds</b> (Linux 5, the others 2). Clear all four lines for the <span class="gold">full timetable</span>.</div></li>
-      <li><span class="n">4</span><div><b>Solve the Next Express:</b> it describes a job, you name the tool. Harder clues pay more. Miss one and it comes back for a second try.</div></li>
+      <li><span class="n">4</span><div><b>Solve the Next Express:</b> the yellow box describes a job. Type the tool for it. It starts with everyday Linux; halfway through, you get the first letter. Harder clues pay more. Miss one and it comes back for a second try.</div></li>
     </ol>
     <div class="legend"><span><i class="lin"></i>Linux</span><span><i class="con"></i>Containers</span><span><i class="ocp"></i>OpenShift</span><span><i class="ans"></i>Ansible</span></div>
     <button class="go" id="b-start">Start your 60 seconds <kbd>Enter</kbd></button>
@@ -858,7 +877,7 @@ window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm'
   <div class="panel small">
     <h2>Paused</h2>
     <div class="phelp">
-      <p><b>How to play:</b> type a command for a job and press Enter. Each new one is a carriage. Names of one or two letters need their common form (<code>oc get pods</code>). The common form earns a bonus. Clear each line's target for +10 seconds; clear all four for the full timetable. The Express describes a job: name the tool.</p>
+      <p><b>How to play:</b> type a command for a job and press Enter. Each new one is a carriage. Names of one or two letters need their common form (<code>oc get pods</code>). The common form earns a bonus. Clear each line's target for +10 seconds; clear all four for the full timetable. The yellow Next Express box describes a job: type the tool that does it (the first letter shows halfway). Clues climb from everyday Linux to Red Hat tools, then common forms, then deep cuts.</p>
       <p><b>You'll learn</b> which command does which job across Linux, containers, OpenShift and Ansible, its common form, and where to read more (<code>man</code>, <code>--help</code>, <code>ansible-doc</code>).</p>
     </div>
     <button class="go" id="b-resume">Resume <kbd>Esc</kbd></button>
@@ -945,10 +964,11 @@ window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm'
       tierHits: 0, missed: [], shortMiss: [], typos: [], formDone: new Set() };
   }
   function pickHot(typed, cur) { return pickClue({ typed, used: new Set(), tierHits: 0, formDone: new Set() }, cur); }
-  function tierNow(st) { return Math.min(3, 1 + Math.floor(st.tierHits / 2)); }
+  function tierNow(st) { return Math.min(4, 1 + Math.floor(st.tierHits / 2)); } // 0-1 solves: tier 1, 2-3: 2, 4-5: 3, 6+: deep cuts
   function pickClue(st, cur) {
     const ok = (e) => e !== cur && !st.used.has(e) && (e.t === 3 ? !st.formDone.has(e) : !e.a.some((a) => st.typed.has(a)));
     let opts = EXPRESS.filter((e) => e.t === tierNow(st) && ok(e));
+    if (!opts.length) opts = EXPRESS.filter((e) => e.t <= tierNow(st) && ok(e)); // never a deep cut early
     if (!opts.length) opts = EXPRESS.filter(ok);
     return opts.length ? opts[Math.floor(Math.random() * opts.length)] : null;
   }
@@ -1091,16 +1111,20 @@ window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm'
     renderClue();
   }
   // the express describes a job, never the tool's name; tier 1 and second tries show the answer's length
-  const clueKey = () => S.hot ? S.hot.c + (S.hotRedo ? '#2' : '') : '';
+  // halfway through its time, every clue shows the answer's first letter
+  const halfway = () => !!(S.hot && S.phase === 'play' && performance.now() - S.hotSince > HOT_EVERY / 2);
+  const clueKey = () => S.hot ? S.hot.c + (S.hotRedo ? '#2' : '') + (halfway() ? '#h' : '') : '';
   function renderClue() {
     if ($('hot').dataset.c === clueKey()) return;
     $('hot').dataset.c = clueKey();
-    const c = S.hot;
+    const c = S.hot, half = halfway();
     $('hot').textContent = c ? c.c : 'Every express is on your train!';
-    $('hotlbl').textContent = !c ? 'NEXT EXPRESS' : S.hotRedo ? 'SECOND TRY ×1' : `NEXT EXPRESS ×${c.t + 1}`;
-    const showLen = c && (c.t === 1 || S.hotRedo);
-    $('hotlen').textContent = !c ? '' : (showLen ? c.a[0].replace(/[^-]/g, '_') : '') + (c.need ? (showLen ? ' + FORM' : 'NAME + FORM') : '');
-    $('hotlen').setAttribute('aria-label', !c ? '' : (showLen ? c.a[0].length + ' characters' : '') + (c.need ? ', name and common form' : ''));
+    $('hotlbl').textContent = !c ? 'NEXT EXPRESS' : S.hotRedo ? 'SECOND TRY ×1' : c.t === 4 ? 'DEEP CUT ×5' : `NEXT EXPRESS ×${c.t + 1}`;
+    $('hotjob').textContent = !c ? '' : c.need ? 'Type the tool and its common form for this job:' : 'Type the tool for this job:';
+    const showLen = c && (c.t === 1 || S.hotRedo), a = c ? c.a[0] : '';
+    const word = showLen ? (half ? a[0] : '') + a.slice(half ? 1 : 0).replace(/[^-]/g, '_') : half ? a[0] + '…' : '';
+    $('hotlen').textContent = !c ? '' : word + (c.need ? (word ? ' + FORM' : 'NAME + FORM') : '');
+    $('hotlen').setAttribute('aria-label', !c ? '' : [showLen ? a.length + ' characters' : '', half ? 'starts with ' + a[0] : '', c.need ? 'name and common form' : ''].filter(Boolean).join(', '));
     $('console').querySelector('.hot').classList.toggle('redo', !!(c && S.hotRedo));
   }
 
@@ -1314,7 +1338,7 @@ window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm'
     S.prompted.add(w);
     AUD.express();
     let msg = `★ Express${redo ? ' second try' : ''}! ${c.need ? w + ' ' + showForm(c.need) : w} · ${BANK[w][1]}`;
-    if (tierNow(S) > before) msg += tierNow(S) === 2 ? ' · Express tier 2: no length hint now, ×3' : ' · Express tier 3: name the tool AND its common form, ×4';
+    if (tierNow(S) > before) msg += [, , ' · Express tier 2: Red Hat tools, no length hint, ×3', ' · Express tier 3: name the tool AND its common form, ×4', ' · Deep cuts: specialist tools, ×5'][tierNow(S)];
     nextClue(now);
     afterHit(w, pts, true, msg, now);
   }
@@ -1415,6 +1439,7 @@ window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm'
       if (S.mult > 1 && now - S.lastHit > COMBO_GAP) { S.mult = 1; renderSigns(); $('fb').textContent = ''; }
       if (S.hot && now - S.hotSince > HOT_EVERY && S.remain > 0) return missExpress(now);
       $('hotbar').style.width = S.hot ? Math.max(0, 1 - (now - S.hotSince) / HOT_EVERY) * 100 + '%' : '0%';
+      renderClue(); // cheap: redraws only when the clue or its halfway hint changes
       updateClock();
       if (S.remain <= 0) return endGame();
       raf = requestAnimationFrame(t);
@@ -1536,7 +1561,7 @@ window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm'
   addEventListener('pointerdown', firstTouch); addEventListener('keydown', firstTouch);
   toTitle();
   // test hooks: skip(ms) moves the round clock on, as if that much time had passed
-  window.__exit0 = { submit, state: () => S, start: startGame, end: endGame, closeWhy, render: () => { $('hot').dataset.c = '-'; renderSigns(); },
+  window.__exit0 = { submit, state: () => S, start: startGame, end: endGame, closeWhy, tier: () => tierNow(S), next: () => nextClue(performance.now()), render: () => { $('hot').dataset.c = '-'; renderSigns(); },
     match: (raw) => { const p = parse(raw); return p && { name: p.name, form: matchForm(p) }; },
     skip: (ms) => { S.start -= ms; S.hotSince -= ms; S.lastHit -= ms; } };
 })();

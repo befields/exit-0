@@ -42,7 +42,7 @@
     <span class="ps">$</span>
     <input id="cmd" aria-label="Type a command and press Enter" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40">
     <span class="fb" id="fb" aria-hidden="true"></span>
-    <span class="hot"><small><span id="hotlbl">NEXT EXPRESS ×2</span> <em id="hotlen"></em></small><span class="clue" id="hot"></span><i class="hotbar"><b id="hotbar"></b></i></span>
+    <span class="hot"><small><span id="hotlbl">NEXT EXPRESS ×2</span> <em id="hotlen"></em></small><span class="hotjob" id="hotjob">Type the tool for this job:</span><span class="clue" id="hot"></span><i class="hotbar"><b id="hotbar"></b></i></span>
   </form>
   <div class="abs hint" id="hint"><b>Enter</b> send &nbsp; <b>Esc</b> pause</div>
   <div class="abs big" id="big" aria-hidden="true"></div>
@@ -74,7 +74,7 @@
       <li><span class="n">1</span><div><b>Type a real command, press Enter.</b> Each new one adds a carriage and the board says what it does: <code>pwd</code>, <code>podman</code>, <code>ansible-playbook</code>… Names of one or two letters need their form: <code>ls -l</code>, <code>oc get pods</code>.</div></li>
       <li><span class="n">2</span><div><b>Container, OpenShift and Ansible CLIs score most.</b> Type a command's common form (<code>systemctl status sshd</code>) for a <span class="gold">form bonus</span>.</div></li>
       <li><span class="n">3</span><div><b>Hit a line's target for +10 seconds</b> (Linux 5, the others 2). Clear all four lines for the <span class="gold">full timetable</span>.</div></li>
-      <li><span class="n">4</span><div><b>Solve the Next Express:</b> it describes a job, you name the tool. Harder clues pay more. Miss one and it comes back for a second try.</div></li>
+      <li><span class="n">4</span><div><b>Solve the Next Express:</b> the yellow box describes a job. Type the tool for it. It starts with everyday Linux; halfway through, you get the first letter. Harder clues pay more. Miss one and it comes back for a second try.</div></li>
     </ol>
     <div class="legend"><span><i class="lin"></i>Linux</span><span><i class="con"></i>Containers</span><span><i class="ocp"></i>OpenShift</span><span><i class="ans"></i>Ansible</span></div>
     <button class="go" id="b-start">Start your 60 seconds <kbd>Enter</kbd></button>
@@ -87,7 +87,7 @@
   <div class="panel small">
     <h2>Paused</h2>
     <div class="phelp">
-      <p><b>How to play:</b> type a command for a job and press Enter. Each new one is a carriage. Names of one or two letters need their common form (<code>oc get pods</code>). The common form earns a bonus. Clear each line's target for +10 seconds; clear all four for the full timetable. The Express describes a job: name the tool.</p>
+      <p><b>How to play:</b> type a command for a job and press Enter. Each new one is a carriage. Names of one or two letters need their common form (<code>oc get pods</code>). The common form earns a bonus. Clear each line's target for +10 seconds; clear all four for the full timetable. The yellow Next Express box describes a job: type the tool that does it (the first letter shows halfway). Clues climb from everyday Linux to Red Hat tools, then common forms, then deep cuts.</p>
       <p><b>You'll learn</b> which command does which job across Linux, containers, OpenShift and Ansible, its common form, and where to read more (<code>man</code>, <code>--help</code>, <code>ansible-doc</code>).</p>
     </div>
     <button class="go" id="b-resume">Resume <kbd>Esc</kbd></button>
