@@ -312,8 +312,12 @@ async function learnGuess(page, tag) {
     await page.waitForFunction(() => window.__exit0.state().phase === 'station', { timeout: 4000 });
     return st(page, () => window.__exit0.state().score);
   };
-  const g = await run(false), k = await run(true);
-  ok(k === 700 && g < k * 0.6, `${tag}: guessing from the board scores far less than knowing (guess ${g}, knew ${k})`);
+  // The clue order is random, so one guessing run can get lucky; compare the average of several runs.
+  const runs = Math.max(1, +process.env.EXIT0_GUESS_RUNS || 5), gs = [];
+  for (let i = 0; i < runs; i++) gs.push(await run(false));
+  const k = await run(true), mean = gs.reduce((a, b) => a + b, 0) / gs.length;
+  if (process.env.EXIT0_GUESS_RUNS) console.log(`${tag}: guess scores ${gs.join(' ')}`);
+  ok(k === 700 && mean < k * 0.6 && gs.every((g) => g < k), `${tag}: guessing from the board scores far less than knowing (guesses ${gs.join(', ')}: average ${Math.round(mean)}; knew ${k})`);
 }
 
 async function resultsText(page) {
