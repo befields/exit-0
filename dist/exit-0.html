@@ -102,10 +102,10 @@ svg.hall { position: absolute; inset: 0; width: 100%; height: 100%; }
 .console input { flex: 1; min-width: 0; background: none; border: 0; outline: none; color: #fff; font: 600 36px "Red Hat Mono"; caret-color: #fff; padding: 0; }
 .console input::placeholder { color: #555; }
 .console .fb { font: 800 22px "Red Hat Display"; color: var(--gold); white-space: nowrap; }
-.console .hot { flex: none; width: 380px; display: grid; gap: 4px; text-align: left; padding: 8px 12px 9px; border-radius: 10px; background: linear-gradient(#2a2208, #171204); box-shadow: inset 0 0 0 2px #6b5410, 0 0 18px rgba(255,190,0,.25); }
+.console .hot { flex: none; width: 420px; display: grid; gap: 4px; text-align: left; padding: 8px 12px 9px; border-radius: 10px; background: linear-gradient(#2a2208, #171204); box-shadow: inset 0 0 0 2px #6b5410, 0 0 18px rgba(255,190,0,.25); }
 .console .hot small { display: flex; justify-content: space-between; gap: 8px; font: 800 11px "Red Hat Text"; letter-spacing: .2em; color: #ffdd77; white-space: nowrap; }
 .console .hot small em { font: 700 12px "Red Hat Mono"; font-style: normal; letter-spacing: .12em; color: #ffcc17; }
-.console .hot .clue { font: 600 15px/1.3 "Red Hat Text"; color: #fff3cc; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.console .hot .clue { font: 600 14px/1.25 "Red Hat Text"; color: #fff3cc; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
 .console .hotbar { display: block; height: 3px; border-radius: 2px; background: #3a2e0a; overflow: hidden; }
 .console .hotbar b { display: block; height: 100%; width: 100%; background: #ffcc17; }
 .console .hot.flip { animation: flip .5s; }
@@ -190,11 +190,48 @@ kbd { font: 700 13px "Red Hat Mono"; padding: 3px 8px; border-radius: 6px; backg
   .topbtns button svg { width: 15px; height: 15px; }
 }
 
+/* learning additions */
+.console .hot.redo { box-shadow: inset 0 0 0 2px #ffcc17, 0 0 24px rgba(255,204,23,.45); }
+.hint.why { max-width: 900px; white-space: normal; line-height: 1.35; color: #fff; background: rgba(120,10,10,.92); border-radius: 10px; font-size: 15px; }
+.learn { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: #161616; box-shadow: inset 0 0 0 2px #333; }
+.learn h2 { margin: 0 0 6px; font: 800 12px "Red Hat Text"; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.learn ul { margin: 0; padding-left: 18px; font: 400 15px/1.45 "Red Hat Text"; color: #e0e0e0; }
+.learn code, .phelp code, .why code, .rlists code, .rstep code { font: 700 .92em "Red Hat Mono"; color: #fff; background: #2a2a2a; padding: 1px 5px; border-radius: 4px; }
+.phelp { text-align: left; font: 400 14px/1.45 "Red Hat Text"; color: #d0d0d0; }
+.phelp p { margin: 0 0 8px; } .phelp b { color: #fff; }
+.panel.small.why { width: min(560px, 100%); text-align: left; }
+.why p { margin: 0; font: 400 16px/1.45 "Red Hat Text"; color: #ddd; }
+.why small { display: block; font: 800 11px "Red Hat Text"; letter-spacing: .18em; color: #9a9a9a; margin-bottom: 2px; }
+.why .wjob span { font-weight: 600; color: #fff3cc; }
+.why .wans code { font-size: 26px; padding: 2px 10px; color: var(--gold); }
+.why .wnext { color: var(--gold); font-weight: 600; }
+.why .wpaused { font-size: 13px; color: #9a9a9a; text-align: center; }
+.why button.go:disabled { opacity: .55; cursor: default; }
+.kick.win { color: var(--gold); }
+.rsub small { color: #bdbdbd; font-weight: 500; }
+.rlists ul.can { list-style: disc; padding-left: 18px; max-height: none; }
+.rlists ul.can li { display: list-item; border: 0; padding: 3px 0; }
+.rlists li small { display: block; margin-top: 3px; color: #a8a8a8; font-size: 13px; }
+.rlists li em { font-style: normal; font-weight: 700; color: #ffb4a8; margin-right: 6px; }
+.rlists li em.ok { color: var(--ok); }
+.rstep { margin: 0; padding: 12px 14px; border-radius: 10px; background: #161616; font: 400 15px/1.45 "Red Hat Text"; color: #ddd; }
+.rstep b { color: #fff; }
+.rlists li > span code, .rlists ul.can code { display: inline; font-size: .9em; word-break: normal; white-space: nowrap; }
+.rlists li > span b { color: #fff; }
+@media (max-height: 560px) {
+  .panel.small.why { padding: 14px 22px; gap: 6px; }
+  .why h2 { font-size: 24px; margin: 0; }
+  .why p { font-size: 14px; line-height: 1.3; }
+  .why .wans code { font-size: 20px; }
+  .why .wpaused { display: none; }
+  .why button.go { padding: 10px 18px; }
+}
+
 </style>
 <script>
 // Exit 0 command bank. Each entry: name -> [line, what it does].
 // Lines: lin = Linux (RHEL), con = Containers, ocp = OpenShift / Kubernetes, ans = Ansible.
-// One-liners are kept short and plain. Check against current Red Hat docs before release.
+// One-liners are kept short and plain. Every one, and every common form below, has its source in docs/facts.md.
 window.BANK = {
   // ---------- Linux (RHEL) ----------
   ls: ['lin', 'lists the files in a folder'],
@@ -335,7 +372,7 @@ window.BANK = {
   'tuned-adm': ['lin', 'switches performance tuning profiles'],
   'subscription-manager': ['lin', 'registers a RHEL system with Red Hat and enables repos'],
   'insights-client': ['lin', 'sends system data to Red Hat Lightspeed (formerly Insights)'],
-  'rpm-ostree': ['lin', 'manages older rpm-ostree systems; bootc replaces it in RHEL 10'],
+  'rpm-ostree': ['lin', 'manages rpm-ostree (image-based) systems such as RHEL for Edge; bootc does the job for image mode'],
   bootc: ['lin', 'manages image mode for RHEL: the OS as a bootable container'],
   leapp: ['lin', 'upgrades RHEL in place to the next major version'],
   sos: ['lin', 'collects a diagnostic report for support (sos report)'],
@@ -375,11 +412,11 @@ window.BANK = {
   // ---------- Containers ----------
   podman: ['con', 'runs and manages containers, no daemon needed'],
   buildah: ['con', 'builds container images'],
-  skopeo: ['con', 'copies and inspects images in registries, without pulling them'],
+  skopeo: ['con', 'copies and inspects images in registries, without pulling them into local storage'],
   'podman-compose': ['con', 'runs multi-container apps from a compose file with Podman'],
   toolbox: ['con', 'opens a container for dev tools without changing the host'],
-  crun: ['con', 'the fast, low-level container runtime Podman uses'],
-  runc: ['con', 'a low-level container runtime'],
+  crun: ['con', 'the fast, low-level container runtime Podman uses by default on RHEL 9 and 10'],
+  runc: ['con', 'a low-level container runtime: the default on RHEL 8, deprecated in RHEL 9, removed in RHEL 10'],
   conmon: ['con', 'watches each container for Podman and CRI-O'],
   crictl: ['con', 'inspects containers on a Kubernetes node (CRI-O)'],
   docker: ['con', 'the Docker command line; on RHEL, podman stands in for it'],
@@ -388,7 +425,7 @@ window.BANK = {
   oc: ['ocp', 'the OpenShift command line'],
   kubectl: ['ocp', 'the Kubernetes command line; oc includes it'],
   helm: ['ocp', 'installs packaged apps (charts) on a cluster'],
-  odo: ['ocp', 'the retired developer CLI for OpenShift (deprecated in 2025)'],
+  odo: ['ocp', 'the OpenShift developer CLI: deprecated in October 2025, end of life since March 2026'],
   kn: ['ocp', 'the Knative CLI for OpenShift Serverless'],
   tkn: ['ocp', 'the Tekton CLI for OpenShift Pipelines'],
   argocd: ['ocp', 'the Argo CD CLI for OpenShift GitOps'],
@@ -427,11 +464,196 @@ window.BANK = {
   awx: ['ans', 'the CLI for AWX, the upstream project of the automation controller']
 };
 
-// Commands that can be the "Next Express" target: the Red Hat flagship tools.
-window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn', 'virtctl', 'roxctl', 'argocd', 'oc-mirror',
-  'ansible-playbook', 'ansible-navigator', 'ansible-galaxy', 'ansible-vault', 'ansible-builder', 'ansible-lint', 'ansible-rulebook',
-  'firewall-cmd', 'subscription-manager', 'insights-client', 'bootc', 'nmcli', 'timedatectl', 'semanage', 'sestatus',
-  'journalctl', 'systemctl', 'dnf', 'tuned-adm', 'leapp', 'oscap', 'toolbox'];
+// The Next Express: a job is described and the player names the tool. Tier 1 shows the answer's length;
+// tier 2 hides it; tier 3 asks for the tool and its common form (need: the words after the name).
+// No clue uses the answer's name or a part of it (tier 1 may say "Ansible"); tests/learning.cjs checks this.
+// a: accepted answers (first is the one shown).
+window.EXPRESS = [
+  { t: 1, a: ['podman'], c: 'Run and manage containers on RHEL with no background daemon.' },
+  { t: 1, a: ['skopeo'], c: 'Copy an image from one registry to another without pulling it into local storage.' },
+  { t: 1, a: ['buildah'], c: 'Make an OCI image from a Containerfile, without a daemon, on RHEL.' },
+  { t: 1, a: ['oc'], c: 'The OpenShift command line: log in, create projects, look at pods.' },
+  { t: 1, a: ['helm'], c: 'Install a packaged app, called a chart, on a Kubernetes cluster.' },
+  { t: 1, a: ['ansible-playbook'], c: 'Run a YAML file of Ansible plays against the hosts in your inventory.' },
+  { t: 1, a: ['ansible-galaxy'], c: 'Install Ansible collections and roles that someone else published.' },
+  { t: 1, a: ['ansible-vault'], c: 'Encrypt an Ansible file of secrets so it can sit safely in Git.' },
+  { t: 1, a: ['systemctl'], c: 'Start, stop, enable or check a service on a systemd host.' },
+  { t: 1, a: ['journalctl'], c: 'Read the log that systemd keeps, filtered by service or by boot.' },
+  { t: 1, a: ['dnf', 'yum'], c: 'Install, update or remove software packages on RHEL.' },
+  { t: 1, a: ['firewall-cmd'], c: 'Open a port or allow a service through the zone-based packet filter on RHEL.' },
+  { t: 1, a: ['nmcli'], c: 'Set up a network connection from the terminal with NetworkManager.' },
+  { t: 1, a: ['subscription-manager'], c: 'Register a RHEL system with Red Hat and see which repositories are enabled.' },
+  { t: 1, a: ['timedatectl'], c: 'Set the time zone or turn network time sync on.' },
+  { t: 1, a: ['toolbox'], c: 'Open a container that holds your dev tools, without changing the host OS.' },
+  { t: 1, a: ['kubectl'], c: 'The upstream Kubernetes command line (oc includes everything it does).' },
+  { t: 1, a: ['tkn'], c: 'Start a pipeline run and follow its logs in OpenShift Pipelines (Tekton).' },
+  { t: 1, a: ['argocd'], c: 'Sync an app to the state in Git, from the terminal, in OpenShift GitOps.' },
+  { t: 1, a: ['virtctl'], c: 'Start, stop or open the console of a virtual machine running on OpenShift.' },
+  { t: 1, a: ['crc'], c: 'Run a small single-node OpenShift cluster on your laptop (OpenShift Local).' },
+
+  { t: 2, a: ['ansible-navigator'], c: 'Run a play inside an execution environment and browse the results in a text UI.' },
+  { t: 2, a: ['ansible-builder'], c: 'Package Python libraries, collections and system packages into an execution environment image.' },
+  { t: 2, a: ['ansible-lint'], c: 'Catch mistakes and style problems in your YAML automation before it runs.' },
+  { t: 2, a: ['ansible-rulebook'], c: 'React to an event, like an alert from monitoring, by running automation on its own.' },
+  { t: 2, a: ['ansible-doc'], c: 'Look up every option a module accepts without leaving the terminal.' },
+  { t: 2, a: ['oc-mirror'], c: 'Copy release and Operator images into a registry for a cluster with no internet access.' },
+  { t: 2, a: ['roxctl'], c: 'Check an image against your Advanced Cluster Security policies from a CI job.' },
+  { t: 2, a: ['kn'], c: 'Deploy a service that scales to zero when nobody calls it (OpenShift Serverless).' },
+  { t: 2, a: ['opm'], c: 'Build a file-based catalog of Operator bundles for a cluster to install from.' },
+  { t: 2, a: ['semanage'], c: 'Let a web server listen on a non-standard port under SELinux, and keep it that way.' },
+  { t: 2, a: ['restorecon'], c: 'Files you moved carry the wrong SELinux label. Put the default labels back.' },
+  { t: 2, a: ['sestatus'], c: 'Show the full SELinux picture: mode, loaded policy and more, not just the mode.' },
+  { t: 2, a: ['tuned-adm'], c: 'Switch the host to a performance profile made for a database or a VM host.' },
+  { t: 2, a: ['leapp'], c: 'Upgrade a RHEL host to the next major version in place.' },
+  { t: 2, a: ['oscap'], c: 'Scan a system against a security profile such as a DISA STIG or a CIS benchmark.' },
+  { t: 2, a: ['bootc'], c: 'Move a host to a new OS image that was built like a container image.' },
+  { t: 2, a: ['insights-client'], c: 'Send this host\u2019s system data to Red Hat Lightspeed so it can flag risks.' },
+  { t: 2, a: ['ss', 'lsof'], c: 'Which process is listening on port 443? Show the listening sockets.' },
+  { t: 2, a: ['crictl'], c: 'Look at the containers on an OpenShift node from below the API, through CRI-O.' },
+  { t: 2, a: ['grubby'], c: 'Add a kernel argument to every boot entry.' },
+  { t: 2, a: ['dracut'], c: 'Rebuild the initial RAM disk the kernel boots with.' },
+  { t: 2, a: ['sos'], c: 'Collect a diagnostic archive to attach to a support case.' },
+  { t: 2, a: ['molecule'], c: 'Spin up throwaway instances to test a role, then destroy them.' },
+  { t: 2, a: ['rsync'], c: 'Copy only what changed between two folders, locally or over SSH.' },
+
+  { t: 3, a: ['oc', 'kubectl'], need: 'get pods|pod|po', c: 'List the pods in your current OpenShift project.' },
+  { t: 3, a: ['oc', 'kubectl'], need: 'logs', c: 'Read what a pod printed to its output.' },
+  { t: 3, a: ['oc'], need: 'new-project', c: 'Create a new OpenShift project to work in.' },
+  { t: 3, a: ['podman', 'docker'], need: 'ps', c: 'List the containers that are running right now.' },
+  { t: 3, a: ['podman', 'docker'], need: 'run', c: 'Start a new container from an image.' },
+  { t: 3, a: ['systemctl'], need: 'status', c: 'Check whether a service is running and see its latest log lines.' },
+  { t: 3, a: ['journalctl'], need: '-u', c: 'Read the log of one service only.' },
+  { t: 3, a: ['journalctl'], need: '-f', c: 'Follow the system log live as new lines arrive.' },
+  { t: 3, a: ['dnf', 'yum'], need: 'install', c: 'Install a package from the enabled repositories.' },
+  { t: 3, a: ['ansible-playbook'], need: '--check|-C', c: 'Dry-run your automation: report what would change without changing anything.' },
+  { t: 3, a: ['ansible-vault'], need: 'encrypt|create', c: 'Lock a vars file that holds a password behind a passphrase.' },
+  { t: 3, a: ['ansible-galaxy'], need: 'collection install', c: 'Fetch one collection by name from the community hub.' },
+  { t: 3, a: ['ansible-navigator'], need: 'run', c: 'Run a playbook inside an execution environment.' },
+  { t: 3, a: ['tar'], need: '-xf', c: 'Unpack the compressed archive release-1.4.tgz.' },
+  { t: 3, a: ['ss'], need: '-tl', c: 'Show the TCP ports this host is listening on.' },
+  { t: 3, a: ['skopeo'], need: 'inspect', c: 'Read an image\u2019s labels and digest in a registry without pulling it.' },
+  { t: 3, a: ['firewall-cmd'], need: '--add-service', c: 'Allow the https service through the host\u2019s packet filter.' },
+  { t: 3, a: ['rpm'], need: '-qf', c: 'Which installed package owns the file /etc/ssh/sshd_config?' },
+  { t: 3, a: ['chmod'], need: '+x|u+x|a+x|755|700|775', c: 'Make a script executable.' },
+  { t: 3, a: ['ssh-keygen'], need: '-t', c: 'Create a key pair for password-free logins to other hosts, of a modern type such as ed25519.' },
+  { t: 3, a: ['git'], need: 'clone', c: 'Copy a remote repository and all its history to your machine.' },
+  { t: 3, a: ['helm'], need: 'install', c: 'Install a chart as a named release.' },
+  { t: 3, a: ['virtctl'], need: 'console', c: 'Open the serial console of a VM on OpenShift Virtualization.' },
+  { t: 3, a: ['bootc'], need: 'upgrade', c: 'Fetch and stage the newest version of the host\u2019s OS image.' },
+  { t: 3, a: ['subscription-manager'], need: 'register', c: 'Register this RHEL host with Red Hat.' },
+  { t: 3, a: ['argocd'], need: 'app sync', c: 'Sync a GitOps application now instead of waiting for the next poll.' }
+];
+
+// ---------- Common forms ----------
+// Each command's common form (the first one is shown; any one listed scores the form bonus).
+// Template words: a literal subcommand or flag must be typed; a|b means either; WORDS WITH CAPITALS,
+// quotes or slashes are placeholders; {word} is an example value that is shown but not required.
+// Flags like -xzf match in any order or split up (-x -z -f). A form with no literal beyond the
+// command name is shown for learning but scores no bonus.
+window.FORMS = {
+  ls: ['ls -l', 'ls -a', 'ls -la'], cd: ['cd DIR'], pwd: ['pwd'], cp: ['cp -r SRC DEST'], mv: ['mv OLD NEW'], rm: ['rm FILE'],
+  mkdir: ['mkdir -p DIR'], rmdir: ['rmdir DIR'], touch: ['touch FILE'], cat: ['cat FILE'], less: ['less FILE'], more: ['more FILE'],
+  head: ['head -n N FILE'], tail: ['tail -f FILE', 'tail -n N FILE'], grep: ['grep -i PATTERN FILE', 'grep -r PATTERN DIR'],
+  find: ['find DIR -name PATTERN'], locate: ['locate NAME'], which: ['which CMD'], whereis: ['whereis CMD'], file: ['file FILE'],
+  stat: ['stat FILE'], wc: ['wc -l FILE'], sort: ['sort -n FILE'], uniq: ['uniq -c'], cut: ['cut -d DELIM -f N FILE'],
+  tr: ['tr SET1 SET2'], sed: ["sed 's/OLD/NEW/g' FILE", 'sed -i SCRIPT FILE'], awk: ["awk '{print $1}' FILE"], diff: ['diff -u OLD NEW'],
+  tee: ['tee -a FILE'], xargs: ['xargs CMD'], echo: ['echo TEXT'], printf: ['printf FORMAT ARGS'], man: ['man CMD'], info: ['info CMD'],
+  history: ['history'], alias: ["alias NAME='COMMAND'"], clear: ['clear'], chmod: ['chmod +x|u+x|a+x|755 FILE'],
+  chown: ['chown -R USER:GROUP DIR'], chgrp: ['chgrp GROUP FILE'], umask: ['umask'], ln: ['ln -s TARGET LINK'],
+  tar: ['tar -xzf FILE.tar.gz', 'tar -xf FILE.tar', 'tar -czf ARCHIVE.tar.gz DIR', 'tar -cf ARCHIVE.tar DIR', 'tar -tf FILE.tar'],
+  gzip: ['gzip FILE'], gunzip: ['gunzip FILE.gz'], zip: ['zip -r ARCHIVE.zip DIR'], unzip: ['unzip ARCHIVE.zip'], xz: ['xz -d FILE.xz'],
+  du: ['du -sh DIR'], df: ['df -h'], free: ['free -h'], top: ['top'], htop: ['htop'], ps: ['ps aux', 'ps -ef'],
+  kill: ['kill PID'], killall: ['killall NAME'], pkill: ['pkill -f PATTERN'], pgrep: ['pgrep -l NAME'], nice: ['nice -n N CMD'],
+  renice: ['renice -n N -p PID'], uptime: ['uptime'], uname: ['uname -r', 'uname -a'], hostname: ['hostname'],
+  hostnamectl: ['hostnamectl set-hostname|hostname NAME', 'hostnamectl status'], whoami: ['whoami'], id: ['id USER'], who: ['who'], w: ['w USER'],
+  last: ['last reboot'], su: ['su - USER'], sudo: ['sudo CMD'], useradd: ['useradd -m USER'], usermod: ['usermod -aG GROUP USER'],
+  userdel: ['userdel -r USER'], groupadd: ['groupadd GROUP'], passwd: ['passwd USER'], chage: ['chage -l USER'], ssh: ['ssh USER@HOST'],
+  scp: ['scp FILE USER@HOST:PATH'], sftp: ['sftp USER@HOST'], rsync: ['rsync -av SRC DEST'], curl: ['curl -O URL', 'curl -L URL'],
+  wget: ['wget URL'], ping: ['ping -c N HOST'], ip: ['ip addr|a|address', 'ip route|r', 'ip link'], ss: ['ss -tlnp', 'ss -tl'],
+  nmcli: ['nmcli connection|con|c show', 'nmcli device|dev|d status'], nmtui: ['nmtui'], dig: ['dig NAME', 'dig +short NAME'],
+  nslookup: ['nslookup NAME'], host: ['host NAME'], tracepath: ['tracepath HOST'], traceroute: ['traceroute HOST'],
+  systemctl: ['systemctl status UNIT', 'systemctl start|stop|restart|reload|enable|disable|is-active UNIT'],
+  journalctl: ['journalctl -u UNIT', 'journalctl -f', 'journalctl -b'],
+  dnf: ['dnf install PACKAGE', 'dnf update|upgrade|remove|search|info|list|history|provides'], yum: ['yum install PACKAGE', 'yum update|remove|search|info|list'],
+  rpm: ['rpm -qa', 'rpm -qi PACKAGE', 'rpm -ql PACKAGE', 'rpm -qf FILE'],
+  'firewall-cmd': ['firewall-cmd --list-all', 'firewall-cmd --add-service=SERVICE', 'firewall-cmd --add-port=PORT/tcp', 'firewall-cmd --reload'],
+  getenforce: ['getenforce'], setenforce: ['setenforce 0|1|permissive|enforcing'], sestatus: ['sestatus'],
+  semanage: ['semanage port -l', 'semanage port -a -t TYPE -p tcp PORT', 'semanage fcontext -a -t TYPE PATH', 'semanage boolean -l'],
+  restorecon: ['restorecon -Rv PATH'], chcon: ['chcon -t TYPE FILE'], setsebool: ['setsebool -P BOOLEAN on|off|1|0'], getsebool: ['getsebool -a'],
+  mount: ['mount DEVICE DIR', 'mount -a'], umount: ['umount DIR'], lsblk: ['lsblk -f'], blkid: ['blkid DEVICE'], fdisk: ['fdisk -l'],
+  parted: ['parted DEVICE print'], mkfs: ['mkfs -t xfs|ext4 DEVICE', 'mkfs.xfs DEVICE'], fsck: ['fsck DEVICE'], pvcreate: ['pvcreate DEVICE'],
+  vgcreate: ['vgcreate VG DEVICE'], lvcreate: ['lvcreate -L SIZE -n NAME VG'], lvextend: ['lvextend -r -L +SIZE LV'],
+  xfs_growfs: ['xfs_growfs MOUNTPOINT'], stratis: ['stratis pool create POOL DEVICE', 'stratis pool list'],
+  timedatectl: ['timedatectl set-timezone ZONE', 'timedatectl set-ntp true', 'timedatectl status'],
+  localectl: ['localectl set-locale LANG=LOCALE', 'localectl set-keymap MAP', 'localectl status'], chronyc: ['chronyc sources', 'chronyc tracking'],
+  crontab: ['crontab -e', 'crontab -l'], at: ['at TIME'], date: ['date'], cal: ['cal'], dmesg: ['dmesg -T', 'dmesg -w'], lscpu: ['lscpu'],
+  lsof: ['lsof -i :PORT'], vmstat: ['vmstat DELAY'], iostat: ['iostat -x'], sar: ['sar -u'],
+  'tuned-adm': ['tuned-adm profile PROFILE', 'tuned-adm active|list|recommend'],
+  'subscription-manager': ['subscription-manager register', 'subscription-manager status|identity', 'subscription-manager repos --list-enabled|--enable'],
+  'insights-client': ['insights-client --register', 'insights-client --status'], 'rpm-ostree': ['rpm-ostree status', 'rpm-ostree upgrade|rollback'],
+  bootc: ['bootc status', 'bootc upgrade|switch|rollback'], leapp: ['leapp preupgrade', 'leapp upgrade'], sos: ['sos report'],
+  kdumpctl: ['kdumpctl status'], grubby: ['grubby --default-kernel', 'grubby --info=ALL', 'grubby --update-kernel=ALL --args=ARGS'],
+  dracut: ['dracut -f'], modprobe: ['modprobe MODULE', 'modprobe -r MODULE'], lsmod: ['lsmod'], sysctl: ['sysctl -a', 'sysctl -w KEY=VALUE'],
+  nano: ['nano FILE'], vi: ['vi FILE'], vim: ['vim FILE'],
+  git: ['git status', 'git clone|add|commit|log|diff|push|pull|switch|checkout|branch'], make: ['make'], gcc: ['gcc -o PROGRAM FILE.c'],
+  python3: ['python3 -m MODULE', 'python3 SCRIPT.py'], export: ['export NAME=VALUE'], env: ['env'], source: ['source FILE'],
+  exit: ['exit 0'], reboot: ['reboot'], shutdown: ['shutdown -h|-r|-P now'], watch: ['watch -n N CMD'], screen: ['screen -r'],
+  tmux: ['tmux new|attach|a|ls'], base64: ['base64 -d FILE'], sha256sum: ['sha256sum -c SUMSFILE'], 'ssh-keygen': ['ssh-keygen -t ed25519|rsa|ecdsa'],
+  'ssh-copy-id': ['ssh-copy-id USER@HOST'], openssl: ['openssl x509 -in CERT -noout -text', 'openssl x509 -in CERT -text'], 'update-crypto-policies': ['update-crypto-policies --show', 'update-crypto-policies --set POLICY'],
+  aide: ['aide --check', 'aide --init'], oscap: ['oscap xccdf eval --profile PROFILE FILE'], ausearch: ['ausearch -m AVC'],
+  'fapolicyd-cli': ['fapolicyd-cli --list', 'fapolicyd-cli --update'],
+
+  podman: ['podman run IMAGE', 'podman ps|images|pull|build|exec|logs|stop|rm|push|login|inspect'],
+  buildah: ['buildah build -t TAG .', 'buildah bud|from|commit|push|images'], skopeo: ['skopeo inspect docker://IMAGE', 'skopeo copy|sync|list-tags'],
+  'podman-compose': ['podman-compose up', 'podman-compose down'], toolbox: ['toolbox enter', 'toolbox create|list'], crun: ['crun list'], runc: ['runc list'],
+  conmon: ['conmon --version'], crictl: ['crictl ps', 'crictl pods|images|logs|inspect'], docker: ['docker run IMAGE', 'docker ps|images|pull|build'],
+
+  oc: ['oc get pods|pod|po', 'oc login|new-app|new-project|project|logs|describe|apply|delete|rsh|adm|status'],
+  kubectl: ['kubectl get pods|pod|po', 'kubectl apply|describe|logs|delete|exec|create'],
+  helm: ['helm install RELEASE CHART', 'helm list|upgrade|uninstall|rollback', 'helm repo add NAME URL'], odo: ['odo dev', 'odo init|deploy'],
+  kn: ['kn service create NAME --image IMAGE', 'kn service list'], tkn: ['tkn pipeline start PIPELINE', 'tkn pipeline|pipelinerun|taskrun list|logs'],
+  argocd: ['argocd app sync APP', 'argocd app list|get', 'argocd login'], opm: ['opm render BUNDLE', 'opm init|validate|serve'],
+  'operator-sdk': ['operator-sdk init', 'operator-sdk create api', 'operator-sdk bundle validate'], kustomize: ['kustomize build DIR'],
+  'openshift-install': ['openshift-install create cluster', 'openshift-install create install-config|manifests|ignition-configs'],
+  'oc-mirror': ['oc mirror --config IMAGESET.yaml docker://REGISTRY', 'oc-mirror --config IMAGESET.yaml docker://REGISTRY'],
+  roxctl: ['roxctl image check --image IMAGE', 'roxctl image scan --image IMAGE', 'roxctl deployment check'],
+  virtctl: ['virtctl console VM', 'virtctl start|stop|restart|ssh VM'], istioctl: ['istioctl analyze', 'istioctl proxy-status'],
+  crc: ['crc start', 'crc setup|stop|status|delete'], rosa: ['rosa create cluster', 'rosa login', 'rosa list clusters'],
+  ocm: ['ocm login', 'ocm list clusters'], kubeadm: ['kubeadm init', 'kubeadm join'], minikube: ['minikube start', 'minikube stop|status|delete'],
+  kind: ['kind create cluster', 'kind delete cluster'],
+
+  ansible: ['ansible {all} -m {ping}'],
+  'ansible-playbook': ['ansible-playbook -i INVENTORY PLAYBOOK.yml', 'ansible-playbook --check|-C PLAYBOOK.yml', 'ansible-playbook --syntax-check PLAYBOOK.yml'],
+  'ansible-galaxy': ['ansible-galaxy collection install {community.general}', 'ansible-galaxy role|collection install|list|init', 'ansible-galaxy install -r REQUIREMENTS.yml'],
+  'ansible-vault': ['ansible-vault encrypt FILE', 'ansible-vault create|edit|view|decrypt|encrypt_string'],
+  'ansible-doc': ['ansible-doc -l', 'ansible-doc {ansible.builtin.copy}'], 'ansible-inventory': ['ansible-inventory --graph', 'ansible-inventory --list'],
+  'ansible-config': ['ansible-config dump', 'ansible-config view|list|init'], 'ansible-navigator': ['ansible-navigator run PLAYBOOK.yml', 'ansible-navigator images|collections|doc|exec|inventory'],
+  'ansible-builder': ['ansible-builder build -t TAG', 'ansible-builder create'], 'ansible-lint': ['ansible-lint PLAYBOOK.yml', 'ansible-lint --fix'],
+  'ansible-pull': ['ansible-pull -U REPO_URL'], 'ansible-console': ['ansible-console -i INVENTORY'], 'ansible-test': ['ansible-test sanity', 'ansible-test units|integration'],
+  'ansible-creator': ['ansible-creator init collection NAMESPACE.NAME', 'ansible-creator init playbook|execution_env'],
+  'ansible-rulebook': ['ansible-rulebook -r RULEBOOK.yml -i INVENTORY'], molecule: ['molecule test', 'molecule create|converge|verify|destroy'],
+  awx: ['awx job_templates list', 'awx job_templates launch', 'awx login']
+};
+
+// Commands typed under another name: mkfs.xfs is mkfs, `oc mirror` is the oc-mirror plugin.
+window.ALIAS = { 'mkfs.xfs': 'mkfs', 'mkfs.ext4': 'mkfs' };
+window.PLUGIN = { 'oc mirror': 'oc-mirror' };
+
+// Linux commands for running a RHEL system (worth more than the everyday file and text tools).
+window.ADMIN = ['systemctl', 'journalctl', 'dnf', 'yum', 'rpm', 'firewall-cmd', 'getenforce', 'setenforce', 'sestatus', 'semanage', 'restorecon', 'chcon',
+  'setsebool', 'getsebool', 'nmcli', 'nmtui', 'hostnamectl', 'timedatectl', 'localectl', 'chronyc', 'tuned-adm', 'subscription-manager', 'insights-client',
+  'rpm-ostree', 'bootc', 'leapp', 'sos', 'kdumpctl', 'grubby', 'dracut', 'modprobe', 'lsmod', 'sysctl', 'pvcreate', 'vgcreate', 'lvcreate', 'lvextend',
+  'xfs_growfs', 'stratis', 'lsblk', 'blkid', 'parted', 'fdisk', 'mkfs', 'fsck', 'mount', 'umount', 'useradd', 'usermod', 'userdel', 'groupadd', 'chage',
+  'update-crypto-policies', 'aide', 'oscap', 'ausearch', 'fapolicyd-cli', 'ss', 'ip', 'openssl', 'ssh-keygen', 'crontab', 'lsof', 'sar', 'iostat',
+  'vmstat', 'dmesg', 'ssh-copy-id', 'rsync', 'kill', 'renice'];
+
+// Where to read more. Shell builtins use `help`, Go-based CLIs and the Ansible tools use --help;
+// everything else has a man page. ansible-doc is for modules (shown on the end screen).
+window.BUILTINS = ['cd', 'alias', 'history', 'umask', 'export', 'source', 'exit'];
+window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm', 'operator-sdk', 'kustomize', 'openshift-install', 'oc-mirror', 'roxctl',
+  'virtctl', 'istioctl', 'crc', 'rosa', 'ocm', 'kubeadm', 'minikube', 'kind', 'crictl', 'toolbox', 'podman-compose', 'bootc', 'stratis', 'leapp',
+  'ansible', 'ansible-playbook', 'ansible-galaxy', 'ansible-vault', 'ansible-doc', 'ansible-inventory', 'ansible-config', 'ansible-navigator',
+  'ansible-builder', 'ansible-lint', 'ansible-pull', 'ansible-console', 'ansible-test', 'ansible-creator', 'ansible-rulebook', 'molecule', 'awx', 'docker'];
 
 </script>
 <script>
@@ -591,7 +813,7 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
     <span class="ps">$</span>
     <input id="cmd" aria-label="Type a command and press Enter" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40">
     <span class="fb" id="fb" aria-hidden="true"></span>
-    <span class="hot"><small>NEXT EXPRESS ×2 <em id="hotlen"></em></small><span class="clue" id="hot"></span><i class="hotbar"><b id="hotbar"></b></i></span>
+    <span class="hot"><small><span id="hotlbl">NEXT EXPRESS ×2</span> <em id="hotlen"></em></small><span class="clue" id="hot"></span><i class="hotbar"><b id="hotbar"></b></i></span>
   </form>
   <div class="abs hint" id="hint"><b>Enter</b> send &nbsp; <b>Esc</b> pause</div>
   <div class="abs big" id="big" aria-hidden="true"></div>
@@ -610,12 +832,20 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
   <div class="panel">
     <img class="rhlogo" src="data:image/svg+xml;base64,PHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MTMgMTQ1Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6I2UwMDt9LmNscy0ye2ZpbGw6I2ZmZjt9PC9zdHlsZT48L2RlZnM+PHRpdGxlPlJlZCBIYXQgbG9nbzwvdGl0bGU+CjxwYXRoIGNsYXNzPSJjbHMtMSIgZD0iTTEyNy40Nyw4My40OWMxMi41MSwwLDMwLjYxLTIuNTgsMzAuNjEtMTcuNDZhMTQsMTQsMCwwLDAtLjMxLTMuNDJsLTcuNDUtMzIuMzZjLTEuNzItNy4xMi0zLjIzLTEwLjM1LTE1LjczLTE2LjZDMTI0Ljg5LDguNjksMTAzLjc2LjUsOTcuNTEuNSw5MS42OS41LDkwLDgsODMuMDYsOGMtNi42OCwwLTExLjY0LTUuNi0xNy44OS01LjYtNiwwLTkuOTEsNC4wOS0xMi45MywxMi41LDAsMC04LjQxLDIzLjcyLTkuNDksMjcuMTZBNi40Myw2LjQzLDAsMCwwLDQyLjUzLDQ0YzAsOS4yMiwzNi4zLDM5LjQ1LDg0Ljk0LDM5LjQ1TTE2MCw3Mi4wN2MxLjczLDguMTksMS43Myw5LjA1LDEuNzMsMTAuMTMsMCwxNC0xNS43NCwyMS43Ny0zNi40MywyMS43N0M3OC41NCwxMDQsMzcuNTgsNzYuNiwzNy41OCw1OC40OWExOC40NSwxOC40NSwwLDAsMSwxLjUxLTcuMzNDMjIuMjcsNTIsLjUsNTUsLjUsNzQuMjJjMCwzMS40OCw3NC41OSw3MC4yOCwxMzMuNjUsNzAuMjgsNDUuMjgsMCw1Ni43LTIwLjQ4LDU2LjctMzYuNjUsMC0xMi43Mi0xMS0yNy4xNi0zMC44My0zNS43OCIvPjxwYXRoIGQ9Ik0xNjAsNzIuMDdjMS43Myw4LjE5LDEuNzMsOS4wNSwxLjczLDEwLjEzLDAsMTQtMTUuNzQsMjEuNzctMzYuNDMsMjEuNzdDNzguNTQsMTA0LDM3LjU4LDc2LjYsMzcuNTgsNTguNDlhMTguNDUsMTguNDUsMCwwLDEsMS41MS03LjMzbDMuNjYtOS4wNkE2LjQzLDYuNDMsMCwwLDAsNDIuNTMsNDRjMCw5LjIyLDM2LjMsMzkuNDUsODQuOTQsMzkuNDUsMTIuNTEsMCwzMC42MS0yLjU4LDMwLjYxLTE3LjQ2YTE0LDE0LDAsMCwwLS4zMS0zLjQyWiIvPjxwYXRoIGNsYXNzPSJjbHMtMiIgZD0iTTU3OS43NCw5Mi44YzAsMTEuODksNy4xNSwxNy42NywyMC4xOSwxNy42N2E1Mi4xMSw1Mi4xMSwwLDAsMCwxMS44OS0xLjY4Vjk1YTI0Ljg0LDI0Ljg0LDAsMCwxLTcuNjgsMS4xNmMtNS4zNywwLTcuMzYtMS42OC03LjM2LTYuNzNWNjguM2gxNS41NlY1NC4xSDU5Ni43OHYtMThsLTE3LDMuNjhWNTQuMUg1NjguNDlWNjguM2gxMS4yNVptLTUzLC4zMmMwLTMuNjgsMy42OS01LjQ3LDkuMjYtNS40N2E0My4xMiw0My4xMiwwLDAsMSwxMC4xLDEuMjZ2Ny4xNWEyMS41MSwyMS41MSwwLDAsMS0xMC42MywyLjYzYy01LjQ2LDAtOC43My0yLjEtOC43My01LjU3bTUuMiwxNy41NmM2LDAsMTAuODQtMS4yNiwxNS4zNi00LjMxdjMuMzdoMTYuODJWNzQuMDhjMC0xMy41Ni05LjE0LTIxLTI0LjM5LTIxLTguNTIsMC0xNi45NCwyLTI2LDYuMWw2LjEsMTIuNTJjNi41Mi0yLjc0LDEyLTQuNDIsMTYuODMtNC40Miw3LDAsMTAuNjIsMi43MywxMC42Miw4LjMxdjIuNzNhNDkuNTMsNDkuNTMsMCwwLDAtMTIuNjItMS41OGMtMTQuMzEsMC0yMi45Myw2LTIyLjkzLDE2LjczLDAsOS43OCw3Ljc4LDE3LjI0LDIwLjE5LDE3LjI0bS05Mi40NC0uOTRoMTguMDlWODAuOTJoMzAuMjl2MjguODJINTA2VjM2LjEySDQ4Ny45M1Y2NC40MUg0NTcuNjRWMzYuMTJINDM5LjU1Wk0zNzAuNjIsODEuODdjMC04LDYuMzEtMTQuMSwxNC42Mi0xNC4xQTE3LjIyLDE3LjIyLDAsMCwxLDM5Nyw3Mi4wOVY5MS41NEExNi4zNiwxNi4zNiwwLDAsMSwzODUuMjQsOTZjLTguMiwwLTE0LjYyLTYuMS0xNC42Mi0xNC4wOW0yNi42MSwyNy44N2gxNi44M1YzMi40NGwtMTcsMy42OFY1Ny4wNWEyOC4zLDI4LjMsMCwwLDAtMTQuMi0zLjY4Yy0xNi4xOSwwLTI4LjkyLDEyLjUxLTI4LjkyLDI4LjVhMjguMjUsMjguMjUsMCwwLDAsMjguNCwyOC42LDI1LjEyLDI1LjEyLDAsMCwwLDE0LjkzLTQuODNaTTMyMCw2N2M1LjM2LDAsOS44OCwzLjQ3LDExLjY3LDguODNIMzA4LjQ3QzMxMC4xNSw3MC4zLDMxNC4zNiw2NywzMjAsNjdNMjkxLjMzLDgyYzAsMTYuMiwxMy4yNSwyOC44MiwzMC4yOCwyOC44Miw5LjM2LDAsMTYuMi0yLjUzLDIzLjI1LTguNDJsLTExLjI2LTEwYy0yLjYzLDIuNzQtNi41Miw0LjIxLTExLjE0LDQuMjFhMTQuMzksMTQuMzksMCwwLDEtMTMuNjgtOC44M2gzOS42NVY4My41NWMwLTE3LjY3LTExLjg4LTMwLjM5LTI4LjA4LTMwLjM5YTI4LjU3LDI4LjU3LDAsMCwwLTI5LDI4LjgxTTI2Miw1MS41OGM2LDAsOS4zNiwzLjc4LDkuMzYsOC4zMVMyNjgsNjguMiwyNjIsNjguMkgyNDQuMTFWNTEuNThabS0zNiw1OC4xNmgxOC4wOVY4Mi45MmgxMy43N2wxMy44OSwyNi44MkgyOTJsLTE2LjItMjkuNDVhMjIuMjcsMjIuMjcsMCwwLDAsMTMuODgtMjAuNzJjMC0xMy4yNS0xMC40MS0yMy40NS0yNi0yMy40NUgyMjZaIi8+PC9zdmc+" alt="Red Hat" width="160" height="38">
     <div class="tlogo"><span class="flaps big-flaps" id="tlogo"></span></div>
-    <p class="tag">A 60-second command rush. <b>Build the longest train.</b></p>
+    <p class="tag">A 60-second command rush. <b>Name the right tool for the job.</b></p>
+    <div class="learn" id="t-learn">
+      <h2>You'll learn</h2>
+      <ul>
+        <li>Which command does which job, across Linux, containers, OpenShift and Ansible.</li>
+        <li>The common form of each one, like <code>podman run IMAGE</code> or <code>oc get pods</code>.</li>
+        <li>Where to read more: <code>man</code>, <code>--help</code> and <code>ansible-doc</code>.</li>
+      </ul>
+    </div>
     <ol class="how">
-      <li><span class="n">1</span><div><b>Type any real command, press Enter.</b> Linux, containers, OpenShift or Ansible: <code>ls</code>, <code>podman</code>, <code>oc</code>, <code>ansible-playbook</code>… Just the command name is enough.</div></li>
-      <li><span class="n">2</span><div><b>Each new command adds a carriage</b> to your train, and the board tells you what it does. No repeats.</div></li>
-      <li><span class="n">3</span><div><b>Hit a line's target for +10 seconds.</b> The Lines sign shows each target (Linux 5, the others 2). Mix in containers, OpenShift and Ansible to keep playing longer.</div></li>
-      <li><span class="n">4</span><div><b>Keep them coming</b> (one every 5 seconds) for a <span class="gold">multiplier up to ×4</span>. Work out the <span class="gold">Next Express</span> from its clue for double points.</div></li>
+      <li><span class="n">1</span><div><b>Type a real command, press Enter.</b> Each new one adds a carriage and the board says what it does: <code>pwd</code>, <code>podman</code>, <code>ansible-playbook</code>… Names of one or two letters need their form: <code>ls -l</code>, <code>oc get pods</code>.</div></li>
+      <li><span class="n">2</span><div><b>Container, OpenShift and Ansible CLIs score most.</b> Type a command's common form (<code>systemctl status sshd</code>) for a <span class="gold">form bonus</span>.</div></li>
+      <li><span class="n">3</span><div><b>Hit a line's target for +10 seconds</b> (Linux 5, the others 2). Clear all four lines for the <span class="gold">full timetable</span>.</div></li>
+      <li><span class="n">4</span><div><b>Solve the Next Express:</b> it describes a job, you name the tool. Harder clues pay more. Miss one and it comes back for a second try.</div></li>
     </ol>
     <div class="legend"><span><i class="lin"></i>Linux</span><span><i class="con"></i>Containers</span><span><i class="ocp"></i>OpenShift</span><span><i class="ans"></i>Ansible</span></div>
     <button class="go" id="b-start">Start your 60 seconds <kbd>Enter</kbd></button>
@@ -627,8 +857,26 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
 <div class="overlay hidden" id="ov-pause">
   <div class="panel small">
     <h2>Paused</h2>
+    <div class="phelp">
+      <p><b>How to play:</b> type a command for a job and press Enter. Each new one is a carriage. Names of one or two letters need their common form (<code>oc get pods</code>). The common form earns a bonus. Clear each line's target for +10 seconds; clear all four for the full timetable. The Express describes a job: name the tool.</p>
+      <p><b>You'll learn</b> which command does which job across Linux, containers, OpenShift and Ansible, its common form, and where to read more (<code>man</code>, <code>--help</code>, <code>ansible-doc</code>).</p>
+    </div>
     <button class="go" id="b-resume">Resume <kbd>Esc</kbd></button>
-    <button class="ghost" id="b-quit">Quit to title</button>
+    <button class="ghost" id="b-quit">End the shift and see what you learned</button>
+  </div>
+</div>
+
+<!-- Why: a missed Express clue. Play is paused until the player moves on. -->
+<div class="overlay hidden" id="ov-why" role="dialog" aria-modal="true" aria-labelledby="w-kick">
+  <div class="panel small why">
+    <h2 id="w-kick">Express missed</h2>
+    <p class="wjob"><small>THE JOB</small><span id="w-clue"></span></p>
+    <p class="wans"><small>THE ANSWER</small><code id="w-ans"></code></p>
+    <p id="w-desc"></p>
+    <p class="wform">Common form: <code id="w-form"></code> · Read more: <code id="w-help"></code></p>
+    <p class="wnext" id="w-next"></p>
+    <button class="go" id="b-why">Back to the rush <kbd>Enter</kbd></button>
+    <p class="wpaused">The clock is stopped.</p>
   </div>
 </div>
 
@@ -646,10 +894,15 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
         <div class="rbtns"><button class="go" id="b-again">Play again <kbd>Enter</kbd></button><button class="ghost" id="b-home">Title</button></div>
       </div>
       <div class="rlists">
-        <h3>Your train, and what each command does</h3>
+        <h3>You can now…</h3>
+        <ul id="r-can" class="can"></ul>
+        <h3>What you missed, and the right answer</h3>
+        <ul id="r-miss" class="next"></ul>
+        <h3>Your train, what each command does, and its common form</h3>
         <ul id="r-list"></ul>
         <h3>Worth knowing next</h3>
         <ul id="r-next" class="next"></ul>
+        <p class="rstep" id="r-step"><b>Next step:</b> <b>Command Quest</b>, the next game in the arcade, teaches how to use these commands with the right flags in a real terminal. Read more: <code>man CMD</code>, <code>CMD --help</code>, docs.redhat.com and docs.ansible.com.</p>
       </div>
     </div>
   </div>
@@ -661,12 +914,19 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
   'use strict';
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
-  const AUD = window.ExitAudio, BANK = window.BANK, POOL = window.EXPRESS_POOL;
-  const ROUND = 60000, CAP = 120000, BONUS = 10000, COMBO_GAP = 5000, HOT_EVERY = 15000, NROWS = 7;
+  const AUD = window.ExitAudio, BANK = window.BANK, EXPRESS = window.EXPRESS, FORMS = window.FORMS, ALIAS = window.ALIAS, PLUGIN = window.PLUGIN;
+  const ADMIN = new Set(window.ADMIN), BUILTINS = new Set(window.BUILTINS), HELP_FLAG = new Set(window.HELP_FLAG);
+  const ROUND = 60000, CAP = 120000, BONUS = 10000, COMBO_GAP = 5000, HOT_EVERY = 20000, NROWS = 7, WHY_GUARD = 1200;
+  // Points: everyday Linux tools 50, RHEL admin tools 100, container / OpenShift / Ansible CLIs 150; the common form adds 100.
+  const FORM_BONUS = 100;
+  const baseOf = (n) => BANK[n][0] !== 'lin' ? 150 : ADMIN.has(n) ? 100 : 50;
+  // The commands the title card shows as examples: their forms are on screen, so they earn no form bonus.
+  const TITLE_SHOWN = ['pwd', 'podman', 'ansible-playbook', 'ls', 'oc', 'systemctl'];
   const START_TGT = { lin: 5, con: 2, ocp: 2, ans: 2 }, STEP = { lin: 5, con: 2, ocp: 2, ans: 2 };
   const LINES = ['lin', 'con', 'ocp', 'ans'];
   const LINE_NAME = { lin: 'LINUX', con: 'CONTAINERS', ocp: 'OPENSHIFT', ans: 'ANSIBLE' };
   const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
+  const HINT = '<b>Enter</b> send &nbsp; <b>Esc</b> pause';
 
   // ---------- settings ----------
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -679,12 +939,70 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
   function fresh() {
     return { phase: 'title', start: 0, remain: ROUND, score: 0, mult: 1, lastHit: 0, typed: new Set(), list: [],
       counts: { lin: 0, con: 0, ocp: 0, ans: 0 }, hot: pickHot(new Set(), null), hotSince: 0, lastSec: 60, expressHits: 0,
-      total: ROUND, tgt: { ...START_TGT }, cleared: { lin: 0, con: 0, ocp: 0, ans: 0 }, bonus: 0, wind: null };
+      total: ROUND, tgt: { ...START_TGT }, cleared: { lin: 0, con: 0, ocp: 0, ans: 0 }, bonus: 0, wind: null,
+      // learning state: forms used, what was shown (no form bonus then), misses to bring back, misses for the end screen
+      forms: 0, prompted: new Set(TITLE_SHOWN), used: new Set(), redo: [], sinceMiss: 9, hotRedo: false, reserved: new Map(),
+      tierHits: 0, missed: [], shortMiss: [], typos: [], formDone: new Set() };
   }
-  function pickHot(typed, cur) {
-    const opts = POOL.filter((c) => !typed.has(c) && c !== cur);
+  function pickHot(typed, cur) { return pickClue({ typed, used: new Set(), tierHits: 0, formDone: new Set() }, cur); }
+  function tierNow(st) { return Math.min(3, 1 + Math.floor(st.tierHits / 2)); }
+  function pickClue(st, cur) {
+    const ok = (e) => e !== cur && !st.used.has(e) && (e.t === 3 ? !st.formDone.has(e) : !e.a.some((a) => st.typed.has(a)));
+    let opts = EXPRESS.filter((e) => e.t === tierNow(st) && ok(e));
+    if (!opts.length) opts = EXPRESS.filter(ok);
     return opts.length ? opts[Math.floor(Math.random() * opts.length)] : null;
   }
+
+  // ---------- commands, forms and help ----------
+  const showForm = (f) => f.replace(/\|[^\s]+/g, '').replace(/[{}]/g, '');
+  const primaryForm = (n) => showForm(FORMS[n][0]);
+  const helpFor = (n) => n === 'oc-mirror' ? 'oc mirror --help' : BUILTINS.has(n) ? `help ${n}` : HELP_FLAG.has(n) ? `${n} --help` : `man ${n}`;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // what was typed: the command (after sudo, aliases and oc plugins) and its words
+  function parse(raw) {
+    let t = raw.trim().replace(/^\$\s*/, '').split(/\s+/).filter(Boolean);
+    if (!t.length) return null;
+    t[0] = t[0].toLowerCase();
+    if (t[0] === 'sudo' && t.length > 1 && (BANK[t[1].toLowerCase()] || ALIAS[t[1].toLowerCase()])) { t = t.slice(1); t[0] = t[0].toLowerCase(); }
+    let name = ALIAS[t[0]] || t[0];
+    if (t.length > 1 && PLUGIN[t[0] + ' ' + t[1]]) name = PLUGIN[t[0] + ' ' + t[1]];
+    return { name, tokens: t, args: t.slice(1) };
+  }
+  // a template word is a literal (must be typed) unless it holds a capital, a quote, a slash, a $ or {braces}
+  function literals(tmpl, name) {
+    const w = tmpl.split(/\s+/), lits = [];
+    if (w[0] !== name) lits.push({ first: w[0] });
+    for (const tok of w.slice(1)) {
+      if (/^--/.test(tok)) lits.push({ alts: tok.split('|').map((a) => a.split('=')[0]) });
+      else if (/^-/.test(tok)) lits.push({ alts: tok.split('|') });
+      else if (/^[a-z0-9+_][a-z0-9.+_:|-]*$/.test(tok)) lits.push({ alts: tok.split('|') });
+    }
+    return lits;
+  }
+  function matchTpl(p, tmpl) {
+    const lits = literals(tmpl, p.name);
+    if (!lits.length) return false;
+    const args = p.tokens.slice(1), words = args.filter((a) => !a.startsWith('-'));
+    const letters = new Set();
+    args.forEach((a) => { const m = /^-([a-zA-Z]+)/.exec(a); if (m && !a.startsWith('--')) [...m[1]].forEach((c) => letters.add(c)); });
+    if (p.name === 'tar' && args[0] && /^[a-zA-Z]+$/.test(args[0])) [...args[0]].forEach((c) => letters.add(c)); // old style: tar xzf
+    let wi = 0;
+    for (const l of lits) {
+      if (l.first) { if (p.tokens[0] !== l.first) return false; continue; }
+      const one = (a) => {
+        if (a.startsWith('--')) return args.some((x) => x === a || x.startsWith(a + '='));
+        if (a.startsWith('-')) return args.includes(a) || (/^-[a-zA-Z]+$/.test(a) && [...a.slice(1)].every((c) => letters.has(c)));
+        return null; // a word: checked in order below
+      };
+      if (l.alts[0].startsWith('-')) { if (!l.alts.some(one)) return false; continue; }
+      let found = -1;
+      for (let i = wi; i < words.length && found < 0; i++) if (l.alts.includes(words[i])) found = i;
+      if (found < 0) return false;
+      wi = found + 1;
+    }
+    return true;
+  }
+  const matchForm = (p) => (FORMS[p.name] || []).find((f) => matchTpl(p, f)) || null;
   const best = () => ({ score: +localStorage.getItem('exit0.best') || 0, cars: +localStorage.getItem('exit0.bestCars') || 0 });
 
   // ---------- flaps ----------
@@ -746,9 +1064,9 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
   function rowHTML(e, i) {
     const cls = i > 2 ? 'old' : '';
     if (!e) return `<div class="row empty ${cls}" style="grid-template-columns:${L.P.cols}"><span class="flaps at">${flap('', 4)}</span><span class="flaps cmd">${flap('', L.P.cmdN, L.port ? 'sm' : '')}</span><span></span><span></span>${L.port ? '' : '<span></span>'}</div>`;
-    const set = e.express ? 'exp' : e.line, label = e.express ? 'EXPRESS ×2' : LINE_NAME[e.line];
+    const set = e.express ? 'exp' : e.line, label = e.express ? `EXPRESS ×${e.xm}` : LINE_NAME[e.line];
     return `<div class="row ${cls}" style="grid-template-columns:${L.P.cols}"><span class="flaps at">${flap(e.at, 4)}</span><span class="flaps cmd">${flap(i === 0 && e.fresh ? '' : e.name, L.P.cmdN, L.port ? 'sm' : '')}</span>` +
-      `<span class="set ${set}">${label}</span><span class="pts">+${e.pts}</span>${L.port ? '' : `<span class="status ${e.express ? 'gold' : ''}">${e.express ? '★ EXPRESS' : '✔ EXIT 0'}</span>`}</div>`;
+      `<span class="set ${set}">${label}</span><span class="pts">+${e.pts}</span>${L.port ? '' : `<span class="status ${e.express ? 'gold' : ''}">${e.express ? '★ EXPRESS' : e.form ? '✔ FORM' : '✔ EXIT 0'}</span>`}</div>`;
   }
   function renderRows(animateTop) {
     const rows = [];
@@ -772,18 +1090,18 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
     $('mult').textContent = '×' + S.mult; $('lamp').classList.toggle('on', S.mult > 1);
     renderClue();
   }
-  // the express shows what a command does, never its name
-  function clueText(c) {
-    if (!c) return 'Every express is on your train!';
-    const esc = c.replace(/[-]/g, '\\-');
-    return BANK[c][1].replace(new RegExp('(^|[^a-z-])' + esc + '(?![a-z-])', 'gi'), '$1____');
-  }
+  // the express describes a job, never the tool's name; tier 1 and second tries show the answer's length
+  const clueKey = () => S.hot ? S.hot.c + (S.hotRedo ? '#2' : '') : '';
   function renderClue() {
-    if ($('hot').dataset.c === (S.hot || '')) return;
-    $('hot').dataset.c = S.hot || '';
-    $('hot').textContent = clueText(S.hot);
-    $('hotlen').textContent = S.hot ? S.hot.replace(/[^-]/g, '_') : '';
-    $('hotlen').setAttribute('aria-label', S.hot ? S.hot.length + ' characters' : '');
+    if ($('hot').dataset.c === clueKey()) return;
+    $('hot').dataset.c = clueKey();
+    const c = S.hot;
+    $('hot').textContent = c ? c.c : 'Every express is on your train!';
+    $('hotlbl').textContent = !c ? 'NEXT EXPRESS' : S.hotRedo ? 'SECOND TRY ×1' : `NEXT EXPRESS ×${c.t + 1}`;
+    const showLen = c && (c.t === 1 || S.hotRedo);
+    $('hotlen').textContent = !c ? '' : (showLen ? c.a[0].replace(/[^-]/g, '_') : '') + (c.need ? (showLen ? ' + FORM' : 'NAME + FORM') : '');
+    $('hotlen').setAttribute('aria-label', !c ? '' : (showLen ? c.a[0].length + ' characters' : '') + (c.need ? ', name and common form' : ''));
+    $('console').querySelector('.hot').classList.toggle('redo', !!(c && S.hotRedo));
   }
 
   // ---------- ticker ----------
@@ -927,31 +1245,115 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
     c.classList.add(cls); if (cls === 'no' && motion()) c.classList.add('shake');
     clearTimeout(flash.t); flash.t = setTimeout(() => c.classList.remove('ok', 'no', 'shake'), 420);
   }
+  // a mistake: the why line stays under the command field (and on the board) until the next command scores
+  function mistake(text) {
+    AUD.miss(); flash('no'); ticker(text, true);
+    const h = $('hint'); h.textContent = '✗ ' + text; h.classList.add('why');
+    $('fb').textContent = '';
+  }
+  function clearWhyLine() { const h = $('hint'); if (h.classList.contains('why')) { h.classList.remove('why'); h.innerHTML = HINT; } }
   function submit(raw) {
-    let w = raw.trim().toLowerCase().replace(/^\$\s*/, '').split(/\s+/)[0] || '';
-    if (!w) return;
-    if (S.phase !== 'play') return;
-    const now = performance.now();
-    if (S.typed.has(w)) { AUD.dup(); flash('no'); ticker(`${w} is already on your train. Try another!`, true); $('fb').textContent = ''; return; }
-    const hit = BANK[w];
+    const p = parse(raw);
+    if (!p || S.phase !== 'play') return;
+    const now = performance.now(), w = p.name, hit = BANK[w], c = S.hot;
+    // the Express: the right tool for the job (and its form, at tier 3)
+    if (c && hit && c.a.includes(w) && (!c.need || matchTpl(p, w + ' ' + c.need))) return expressHit(p, now);
     if (!hit) {
-      const sg = suggest(w); AUD.miss(); flash('no');
+      const sg = suggest(w);
+      if (sg && S.typos.length < 6) S.typos.push({ typed: w, meant: sg });
       S.mult = 1; renderSigns();
-      ticker(sg ? `${w}: not a command we know. Did you mean ${sg}?` : `${w}: not a command we know (yet)`, true);
-      $('fb').textContent = ''; return;
+      return mistake(sg ? `${w}: not a command we know. Did you mean ${sg}?` : `${w}: not a command we know (yet)`);
     }
+    if (S.reserved.has(w)) return mistake(`Save ${w} for its second try: its Express clue comes back soon.`);
+    if (S.typed.has(w)) { AUD.dup(); flash('no'); ticker(`${w} is already on your train. Try another!`, true); $('fb').textContent = ''; return; }
+    if (w.length <= 2 && !p.args.length) {
+      S.prompted.add(w); if (!S.shortMiss.includes(w)) S.shortMiss.push(w);
+      return mistake(`${w} on its own doesn't count: short names need their common form, like ${primaryForm(w)}`);
+    }
+    const form = matchForm(p), bonus = form && !S.prompted.has(w) && literals(form, w).length ? FORM_BONUS : 0;
     S.mult = S.lastHit && now - S.lastHit < COMBO_GAP ? Math.min(4, S.mult + 1) : 1;
     S.lastHit = now;
-    const express = w === S.hot, pts = 100 * S.mult * (express ? 2 : 1);
-    S.score += pts; S.typed.add(w); S.counts[hit[0]]++;
-    const elapsed = Math.floor((now - S.start) / 1000);
-    S.list.push({ name: w, line: hit[0], desc: hit[1], pts, express, at: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`, fresh: true });
-    if (express) { S.expressHits++; S.hot = pickHot(S.typed, S.hot); S.hotSince = now; AUD.express(); } else AUD.hit(S.mult);
-    flash('ok'); renderRows(true); renderSigns(); drawTrain(true);
+    const pts = (baseOf(w) + bonus) * S.mult;
+    if (form) S.forms++;
+    addCar(w, pts, { form, formShown: !!form && !bonus }, now);
+    AUD.hit(S.mult);
+    let msg = `${w} · ${hit[1]}`;
+    msg += form ? ` · ✓ form ${showForm(form)}${bonus ? ' +' + FORM_BONUS : ' (shown on screen, no bonus)'}` : ` · common form: ${primaryForm(w)}`;
+    S.prompted.add(w);
+    afterHit(w, pts, false, msg, now);
+  }
+  function addCar(w, pts, extra, now) {
+    const hit = BANK[w], elapsed = Math.floor((now - S.start) / 1000), fresh = !S.typed.has(w);
+    S.score += pts;
+    if (fresh) { S.typed.add(w); S.counts[hit[0]]++; }
+    S.list.push(Object.assign({ name: w, line: hit[0], desc: hit[1], pts, express: false, counts: fresh,
+      at: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`, fresh: true }, extra));
+  }
+  function afterHit(w, pts, express, msg, now) {
+    clearWhyLine(); flash('ok'); renderRows(true); renderSigns(); drawTrain(true);
     popText(`+${pts}`, express || S.mult > 1);
     $('fb').textContent = S.mult > 1 ? `×${S.mult}` : '';
-    ticker(`${w} · ${hit[1]}`);
-    if (S.counts[hit[0]] >= S.tgt[hit[0]]) clearLine(hit[0], now);
+    ticker(msg);
+    const k = BANK[w][0];
+    if (S.list[S.list.length - 1].counts && S.counts[k] >= S.tgt[k]) clearLine(k, now);
+  }
+  function expressHit(p, now) {
+    const c = S.hot, w = p.name, redo = S.hotRedo, before = tierNow(S);
+    S.mult = S.lastHit && now - S.lastHit < COMBO_GAP ? Math.min(4, S.mult + 1) : 1;
+    S.lastHit = now;
+    const form = matchForm(p), xm = redo ? 1 : c.t + 1;
+    const bonus = form && !redo && !S.prompted.has(w) && !c.need && literals(form, w).length ? FORM_BONUS : 0;
+    const pts = (baseOf(w) * xm + bonus) * S.mult;
+    if (form) S.forms++;
+    c.a.forEach((a) => S.reserved.delete(a));
+    if (c.t === 3) S.formDone.add(c);
+    const miss = S.missed.find((m) => m.clue === c); if (miss) miss.second = 'solved';
+    if (!redo) S.tierHits++;
+    S.expressHits++;
+    addCar(w, pts, { express: true, xm, form }, now);
+    S.prompted.add(w);
+    AUD.express();
+    let msg = `★ Express${redo ? ' second try' : ''}! ${c.need ? w + ' ' + showForm(c.need) : w} · ${BANK[w][1]}`;
+    if (tierNow(S) > before) msg += tierNow(S) === 2 ? ' · Express tier 2: no length hint now, ×3' : ' · Express tier 3: name the tool AND its common form, ×4';
+    nextClue(now);
+    afterHit(w, pts, true, msg, now);
+  }
+  function nextClue(now) {
+    S.hotRedo = false;
+    if (S.redo.length && (S.sinceMiss >= 1 || S.remain < HOT_EVERY * 1.5)) { S.hot = S.redo.shift(); S.hotRedo = true; }
+    else { S.hot = pickClue(S, S.hot); if (S.hot) S.used.add(S.hot); S.sinceMiss++; }
+    S.hotSince = now; renderSigns();
+    const h = $('console').querySelector('.hot'); h.classList.remove('flip'); h.getBoundingClientRect(); h.classList.add('flip');
+  }
+  // a missed Express clue: play stops on a card that says what the answer was and why, until the player moves on
+  function missExpress(now) {
+    const c = S.hot, redo = S.hotRedo, ans = c.a[0];
+    let m = S.missed.find((x) => x.clue === c);
+    if (!m) { m = { clue: c, second: 'pending' }; S.missed.push(m); }
+    if (redo) m.second = 'missed';
+    else {
+      S.redo.push(c); S.sinceMiss = 0;
+      if (!c.need) c.a.forEach((a) => S.reserved.set(a, c)); // name clues: the answer is saved for its second try
+    }
+    c.a.forEach((a) => S.prompted.add(a));
+    S.phase = 'why'; S.pausedAt = now; S.whyAt = now; cancelAnimationFrame(raf); AUD.miss();
+    $('w-kick').textContent = redo ? 'Second try missed' : 'Express missed';
+    $('w-clue').textContent = c.c;
+    $('w-ans').textContent = c.need ? `${ans} ${showForm(c.need)}` : ans;
+    $('w-desc').textContent = `${ans}: ${BANK[ans][1]}.` + (c.a.length > 1 ? ` (${c.a.slice(1).join(' or ')} works too.)` : '');
+    $('w-form').textContent = primaryForm(ans);
+    $('w-help').textContent = helpFor(ans);
+    $('w-next').textContent = redo ? 'It is on your end-of-shift list to learn.' : 'This clue comes back later in this shift for a second try. Remember the answer!';
+    const b = $('b-why'); b.disabled = true; setTimeout(() => { b.disabled = false; if (S.phase === 'why') b.focus(); }, WHY_GUARD);
+    $('cmd').value = ''; $('cmd').blur(); show('ov-why');
+    $('live').textContent = `Express missed. The job: ${c.c} The answer: ${$('w-ans').textContent}. ${$('w-desc').textContent}`;
+  }
+  function closeWhy() {
+    if (S.phase !== 'why' || performance.now() - S.whyAt < WHY_GUARD) return;
+    const now = performance.now(), d = now - S.pausedAt;
+    S.start += d; S.lastHit += d; S.wind = null;
+    S.remain = S.total - (now - S.start);
+    S.phase = 'play'; show(null); nextClue(now); $('cmd').focus(); loop();
   }
   function clearLine(k, now) {
     S.cleared[k]++; S.tgt[k] += STEP[k];
@@ -977,17 +1379,17 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
 
   // ---------- game flow ----------
   let raf = null;
-  function show(id) { ['ov-title', 'ov-pause', 'ov-results'].forEach((o) => $(o).classList.toggle('hidden', o !== id)); }
+  function show(id) { ['ov-title', 'ov-pause', 'ov-results', 'ov-why'].forEach((o) => $(o).classList.toggle('hidden', o !== id)); }
   function toTitle() {
     S = fresh(); S.phase = 'title'; cancelAnimationFrame(raf);
-    $('cmd').value = ''; $('cmd').blur(); show('ov-title'); layout();
+    $('cmd').value = ''; $('cmd').blur(); show('ov-title'); clearWhyLine(); layout();
     ticker('Type any real command. Every new one adds a carriage to your train.');
-    const b = best(); $('t-best').textContent = b.score ? `Your best: ${b.score.toLocaleString()} points · ${b.cars} carriages` : 'Tip: just the command name is enough, like podman or oc.';
+    const b = best(); $('t-best').textContent = b.score ? `Your best: ${b.score.toLocaleString()} points · ${b.cars} carriages` : 'Tip: container, OpenShift and Ansible CLIs score the most.';
     AUD.music('title'); setTimeout(() => $('b-start').focus(), 50);
   }
   function startGame() {
     AUD.unlock();
-    S = fresh(); S.phase = 'count'; show(null); layout();
+    S = fresh(); S.phase = 'count'; show(null); clearWhyLine(); layout();
     const inp = $('cmd'); inp.value = ''; inp.focus();
     ticker('Get ready…'); AUD.music('play');
     const big = $('big'); let n = 3;
@@ -996,7 +1398,7 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
       if (n > 0) { big.textContent = n; AUD.tickTock(false); n--; setTimeout(step, 650); }
       else {
         big.textContent = 'GO!'; AUD.whistle(); setTimeout(() => { if (big.textContent === 'GO!') big.textContent = ''; }, 600);
-        S.phase = 'play'; S.start = performance.now(); S.remain = S.total; S.hotSince = S.start;
+        S.phase = 'play'; S.start = performance.now(); S.remain = S.total; S.hotSince = S.start; if (S.hot) S.used.add(S.hot);
         ticker('Go! Type a command and press Enter.'); loop();
       }
     };
@@ -1011,11 +1413,7 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
       const sec = Math.ceil(S.remain / 1000);
       if (sec !== S.lastSec) { S.lastSec = sec; if (sec <= 10 && sec > 0) { AUD.tickTock(sec <= 3); AUD.music('urgent'); } else if (sec > 10) AUD.music('play'); }
       if (S.mult > 1 && now - S.lastHit > COMBO_GAP) { S.mult = 1; renderSigns(); $('fb').textContent = ''; }
-      if (S.hot && now - S.hotSince > HOT_EVERY) {
-        const was = S.hot; S.hot = pickHot(S.typed, S.hot); S.hotSince = now; renderSigns();
-        ticker(`Express answer was ${was} · ${BANK[was][1]}`);
-        const h = $('console').querySelector('.hot'); h.classList.remove('flip'); h.getBoundingClientRect(); h.classList.add('flip');
-      }
+      if (S.hot && now - S.hotSince > HOT_EVERY && S.remain > 0) return missExpress(now);
       $('hotbar').style.width = S.hot ? Math.max(0, 1 - (now - S.hotSince) / HOT_EVERY) * 100 + '%' : '0%';
       updateClock();
       if (S.remain <= 0) return endGame();
@@ -1032,28 +1430,63 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
     const d = performance.now() - S.pausedAt; S.start += d; S.lastHit += d; S.hotSince += d; S.wind = null;
     S.phase = 'play'; show(null); AUD.music(S.remain <= 10000 ? 'urgent' : 'play'); $('cmd').focus(); loop();
   }
-  function endGame() {
+  // quitting mid-shift still ends on the teaching end screen
+  function quit() { if (S.phase === 'pause') { S.total = Math.max(0, S.pausedAt - S.start); S.quit = true; endGame(true); } else toTitle(); }
+  function endGame(quitting) {
     S.phase = 'over'; S.remain = 0; S.wind = null; $('big').classList.remove('bonus'); updateClock(); cancelAnimationFrame(raf);
     $('cmd').blur(); AUD.music('over'); AUD.bell();
-    $('big').textContent = 'EXIT 0'; ticker(`Shift over! ${S.list.length} carriages, ${S.score.toLocaleString()} points.`);
+    show(null); $('big').textContent = quitting ? '' : 'EXIT 0'; ticker(`Shift over! ${S.list.length} carriages, ${S.score.toLocaleString()} points.`);
     const b = best(), newBest = S.score > b.score;
     if (newBest) localStorage.setItem('exit0.best', S.score);
     if (S.list.length > b.cars) localStorage.setItem('exit0.bestCars', S.list.length);
-    setTimeout(() => { $('big').textContent = ''; results(newBest, b); }, 1400);
+    const run = S; setTimeout(() => { if (S !== run || S.phase !== 'over') return; $('big').textContent = ''; results(newBest, b); }, quitting ? 300 : 1400);
   }
+  // the end screen teaches, win or lose: what you can now do, every miss with the answer and where to read more, the next step
+  const li = (code, line, text) => `<li><code><i class="${line}"></i>${esc(code)}</code><span>${text}</span></li>`;
   function results(newBest, prev) {
     $('r-score').textContent = S.score.toLocaleString();
-    const nCleared = LINES.reduce((a, k) => a + S.cleared[k], 0);
-    $('r-kick').textContent = `Shift over · ${Math.round(S.total / 1000)} seconds` + (S.bonus ? ` (60 + ${Math.round(S.bonus / 1000)} earned)` : '');
-    $('r-sub').innerHTML = `${S.list.length} carriage${S.list.length === 1 ? '' : 's'} · ${nCleared} line${nCleared === 1 ? '' : 's'} cleared · ${S.expressHits} express${newBest && S.score ? '<span class="newbest">New best!</span>' : prev.score ? ` · best ${prev.score.toLocaleString()}` : ''}`;
+    const nCleared = LINES.reduce((a, k) => a + S.cleared[k], 0), linesDone = LINES.filter((k) => S.cleared[k]), win = linesDone.length === 4;
+    const NICE = { lin: 'Linux', con: 'Containers', ocp: 'OpenShift', ans: 'Ansible' };
+    const left = LINES.filter((k) => !S.cleared[k]).map((k) => NICE[k]);
+    $('r-kick').textContent = (win ? 'Full timetable! Every line cleared' : `${S.quit ? 'Shift ended early' : 'Shift over'} · ${linesDone.length} of 4 lines cleared`) + ` · ${Math.round(S.total / 1000)} seconds` + (S.bonus ? ` (60 + ${Math.round(S.bonus / 1000)} earned)` : '');
+    $('r-kick').classList.toggle('win', win);
+    $('r-sub').innerHTML = `${S.list.length} carriage${S.list.length === 1 ? '' : 's'} · ${nCleared} line${nCleared === 1 ? '' : 's'} cleared · ${S.expressHits} express${newBest && S.score ? '<span class="newbest">New best!</span>' : prev.score ? ` · best ${prev.score.toLocaleString()}` : ''}` +
+      (win ? '' : `<br><small>For the full timetable, clear ${left.length > 1 ? left.slice(0, -1).join(', ') + ' and ' + left[left.length - 1] : left[0]} too.</small>`);
     $('r-sets').innerHTML = LINES.map((k) => `<div class="${k}">${LINE_NAME[k]}<b>${S.counts[k]}</b><small>${S.cleared[k] ? '★'.repeat(Math.min(3, S.cleared[k])) + ' cleared' + (S.cleared[k] > 1 ? ' ×' + S.cleared[k] : '') : 'target ' + START_TGT[k]}</small></div>`).join('');
     const share = `$ exit 0 · ${S.score.toLocaleString()} pts · ${S.list.length} cars · ${Math.round(S.total / 1000)}s · 🟥${S.counts.lin} 🟩${S.counts.con} 🟦${S.counts.ocp} 🟨${S.counts.ans}`;
     $('r-share').textContent = share; $('b-copy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(share); $('b-copy').textContent = 'Copied'; };
     $('b-copy').textContent = 'Copy';
-    $('r-list').innerHTML = S.list.length ? S.list.map((e) => `<li><code><i class="${e.express ? 'exp' : e.line}"></i>${e.name}</code><span>${e.desc}</span></li>`).join('') : '<li><span class="none">No carriages this time. Try ls, cd, podman or oc to get rolling.</span></li>';
-    const lines = ['con', 'ocp', 'ans', 'lin'], picks = [];
-    for (const ln of lines) { const opts = POOL.filter((c) => BANK[c][0] === ln && !S.typed.has(c)); if (opts.length) picks.push(opts[Math.floor(Math.random() * opts.length)]); if (picks.length === 3) break; }
-    $('r-next').innerHTML = picks.map((c) => `<li><code><i class="${BANK[c][0]}"></i>${c}</code><span>${BANK[c][1]}</span></li>`).join('');
+    // You can now…
+    const named = [...S.typed], beyond = named.filter((n) => BANK[n][0] !== 'lin').length;
+    const formEx = S.list.find((e) => e.form);
+    $('r-can').innerHTML = [
+      named.length ? `Name ${named.length} command${named.length === 1 ? '' : 's'} for ${named.length === 1 ? 'its job' : 'their jobs'}${beyond ? `, ${beyond} of them for containers, OpenShift or Ansible` : ''}.`
+        : 'Name the four families of CLIs: Linux (systemctl), containers (podman), OpenShift (oc) and Ansible (ansible-playbook).',
+      formEx ? `Type the common form of ${S.forms} of them, like <code>${esc(showForm(formEx.form))}</code>.`
+        : 'Spot the common form of a command, like <code>podman run IMAGE</code> or <code>oc get pods</code> (each one is listed with your train).',
+      'Find help for any command: <code>man CMD</code>, <code>CMD --help</code>, <code>help CMD</code> for shell builtins, <code>ansible-doc MODULE</code> for Ansible modules.'
+    ].map((t) => `<li>${t}</li>`).join('');
+    // What you missed: each in a line, with the right answer, why, and where to read more
+    const miss = [];
+    S.missed.forEach((m) => {
+      const c = m.clue, a = c.a[0], answer = c.need ? `${a} ${showForm(c.need)}` : a;
+      const tag = m.second === 'solved' ? '<em class="ok">✓ got it on the second try</em>' : m.second === 'missed' ? '<em>missed twice: learn this one</em>' : '<em>the shift ended before its second try</em>';
+      miss.push(li(answer, BANK[a][0], `${tag} The job: ${esc(c.c)} <b>${esc(a)}:</b> ${esc(BANK[a][1])}. <small>Read: <code>${esc(helpFor(a))}</code></small>`));
+    });
+    S.shortMiss.forEach((w) => miss.push(li(primaryForm(w), BANK[w][0], `${esc(w)} on its own didn't count: names of one or two letters need their common form. <b>${esc(w)}:</b> ${esc(BANK[w][1])}. <small>Read: <code>${esc(helpFor(w))}</code></small>`)));
+    S.typos.forEach((t) => miss.push(li(t.meant, BANK[t.meant][0], `You typed <code>${esc(t.typed)}</code>. <b>${esc(t.meant)}:</b> ${esc(BANK[t.meant][1])}. <small>Read: <code>${esc(helpFor(t.meant))}</code></small>`)));
+    $('r-miss').innerHTML = miss.length ? miss.join('') : '<li><span class="none">Nothing missed this shift. The Express clues get harder (and pay more) the more you solve.</span></li>';
+    $('r-list').innerHTML = S.list.length ? S.list.map((e) => {
+      const f = e.form ? `<small>✓ you typed the form <code>${esc(showForm(e.form))}</code></small>` : `<small>common form: <code>${esc(primaryForm(e.name))}</code></small>`;
+      return li(e.name, e.express ? 'exp' : e.line, `${esc(e.desc)}. ${f}`);
+    }).join('') : '<li><span class="none">No carriages this time. Try pwd, podman, oc get pods or ansible-playbook to get rolling.</span></li>';
+    const picks = [];
+    for (const ln of ['con', 'ocp', 'ans', 'lin']) {
+      const opts = [...new Set(EXPRESS.map((e) => e.a[0]))].filter((c) => BANK[c][0] === ln && !S.typed.has(c) && !S.missed.some((m) => m.clue.a[0] === c));
+      if (opts.length) picks.push(opts[Math.floor(Math.random() * opts.length)]);
+      if (picks.length === 3) break;
+    }
+    $('r-next').innerHTML = picks.map((c) => li(primaryForm(c), BANK[c][0], `<b>${esc(c)}:</b> ${esc(BANK[c][1])}. <small>Read: <code>${esc(helpFor(c))}</code></small>`)).join('');
     S.phase = 'results'; S.resultsAt = performance.now(); show('ov-results'); $('b-again').focus();
   }
 
@@ -1063,10 +1496,12 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
   $('b-again').addEventListener('click', startGame);
   $('b-home').addEventListener('click', toTitle);
   $('b-resume').addEventListener('click', resume);
-  $('b-quit').addEventListener('click', toTitle);
+  $('b-quit').addEventListener('click', quit);
+  $('b-why').addEventListener('click', closeWhy);
   $('stage').addEventListener('pointerdown', () => { if (S.phase === 'play' || S.phase === 'count') setTimeout(() => $('cmd').focus(), 0); });
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if (S.phase === 'play') pause(); else if (S.phase === 'pause') resume(); e.preventDefault(); return; }
+    if (e.key === 'Escape') { if (S.phase === 'play') pause(); else if (S.phase === 'pause') resume(); else if (S.phase === 'why') closeWhy(); e.preventDefault(); return; }
+    if (e.key === 'Enter' && S.phase === 'why') { if (document.activeElement !== $('b-why')) closeWhy(); e.preventDefault(); return; }
     if (e.key === 'Enter') {
       if (S.phase === 'title' && document.activeElement && document.activeElement.tagName !== 'BUTTON') { startGame(); e.preventDefault(); }
       else if (S.phase === 'results' && performance.now() - S.resultsAt > 900 && document.activeElement && document.activeElement.tagName !== 'BUTTON') { startGame(); e.preventDefault(); }
@@ -1100,7 +1535,10 @@ window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn',
   const firstTouch = () => { AUD.unlock(); if (S.phase === 'title') AUD.music('title'); removeEventListener('pointerdown', firstTouch); removeEventListener('keydown', firstTouch); };
   addEventListener('pointerdown', firstTouch); addEventListener('keydown', firstTouch);
   toTitle();
-  window.__exit0 = { submit, state: () => S, start: startGame, end: endGame };
+  // test hooks: skip(ms) moves the round clock on, as if that much time had passed
+  window.__exit0 = { submit, state: () => S, start: startGame, end: endGame, closeWhy, render: () => { $('hot').dataset.c = '-'; renderSigns(); },
+    match: (raw) => { const p = parse(raw); return p && { name: p.name, form: matchForm(p) }; },
+    skip: (ms) => { S.start -= ms; S.hotSince -= ms; S.lastHit -= ms; } };
 })();
 
 </script>

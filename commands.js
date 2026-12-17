@@ -1,6 +1,6 @@
 // Exit 0 command bank. Each entry: name -> [line, what it does].
 // Lines: lin = Linux (RHEL), con = Containers, ocp = OpenShift / Kubernetes, ans = Ansible.
-// One-liners are kept short and plain. Check against current Red Hat docs before release.
+// One-liners are kept short and plain. Every one, and every common form below, has its source in docs/facts.md.
 window.BANK = {
   // ---------- Linux (RHEL) ----------
   ls: ['lin', 'lists the files in a folder'],
@@ -141,7 +141,7 @@ window.BANK = {
   'tuned-adm': ['lin', 'switches performance tuning profiles'],
   'subscription-manager': ['lin', 'registers a RHEL system with Red Hat and enables repos'],
   'insights-client': ['lin', 'sends system data to Red Hat Lightspeed (formerly Insights)'],
-  'rpm-ostree': ['lin', 'manages older rpm-ostree systems; bootc replaces it in RHEL 10'],
+  'rpm-ostree': ['lin', 'manages rpm-ostree (image-based) systems such as RHEL for Edge; bootc does the job for image mode'],
   bootc: ['lin', 'manages image mode for RHEL: the OS as a bootable container'],
   leapp: ['lin', 'upgrades RHEL in place to the next major version'],
   sos: ['lin', 'collects a diagnostic report for support (sos report)'],
@@ -181,11 +181,11 @@ window.BANK = {
   // ---------- Containers ----------
   podman: ['con', 'runs and manages containers, no daemon needed'],
   buildah: ['con', 'builds container images'],
-  skopeo: ['con', 'copies and inspects images in registries, without pulling them'],
+  skopeo: ['con', 'copies and inspects images in registries, without pulling them into local storage'],
   'podman-compose': ['con', 'runs multi-container apps from a compose file with Podman'],
   toolbox: ['con', 'opens a container for dev tools without changing the host'],
-  crun: ['con', 'the fast, low-level container runtime Podman uses'],
-  runc: ['con', 'a low-level container runtime'],
+  crun: ['con', 'the fast, low-level container runtime Podman uses by default on RHEL 9 and 10'],
+  runc: ['con', 'a low-level container runtime: the default on RHEL 8, deprecated in RHEL 9, removed in RHEL 10'],
   conmon: ['con', 'watches each container for Podman and CRI-O'],
   crictl: ['con', 'inspects containers on a Kubernetes node (CRI-O)'],
   docker: ['con', 'the Docker command line; on RHEL, podman stands in for it'],
@@ -194,7 +194,7 @@ window.BANK = {
   oc: ['ocp', 'the OpenShift command line'],
   kubectl: ['ocp', 'the Kubernetes command line; oc includes it'],
   helm: ['ocp', 'installs packaged apps (charts) on a cluster'],
-  odo: ['ocp', 'the retired developer CLI for OpenShift (deprecated in 2025)'],
+  odo: ['ocp', 'the OpenShift developer CLI: deprecated in October 2025, end of life since March 2026'],
   kn: ['ocp', 'the Knative CLI for OpenShift Serverless'],
   tkn: ['ocp', 'the Tekton CLI for OpenShift Pipelines'],
   argocd: ['ocp', 'the Argo CD CLI for OpenShift GitOps'],
@@ -233,8 +233,193 @@ window.BANK = {
   awx: ['ans', 'the CLI for AWX, the upstream project of the automation controller']
 };
 
-// Commands that can be the "Next Express" target: the Red Hat flagship tools.
-window.EXPRESS_POOL = ['podman', 'buildah', 'skopeo', 'oc', 'helm', 'tkn', 'kn', 'virtctl', 'roxctl', 'argocd', 'oc-mirror',
-  'ansible-playbook', 'ansible-navigator', 'ansible-galaxy', 'ansible-vault', 'ansible-builder', 'ansible-lint', 'ansible-rulebook',
-  'firewall-cmd', 'subscription-manager', 'insights-client', 'bootc', 'nmcli', 'timedatectl', 'semanage', 'sestatus',
-  'journalctl', 'systemctl', 'dnf', 'tuned-adm', 'leapp', 'oscap', 'toolbox'];
+// The Next Express: a job is described and the player names the tool. Tier 1 shows the answer's length;
+// tier 2 hides it; tier 3 asks for the tool and its common form (need: the words after the name).
+// No clue uses the answer's name or a part of it (tier 1 may say "Ansible"); tests/learning.cjs checks this.
+// a: accepted answers (first is the one shown).
+window.EXPRESS = [
+  { t: 1, a: ['podman'], c: 'Run and manage containers on RHEL with no background daemon.' },
+  { t: 1, a: ['skopeo'], c: 'Copy an image from one registry to another without pulling it into local storage.' },
+  { t: 1, a: ['buildah'], c: 'Make an OCI image from a Containerfile, without a daemon, on RHEL.' },
+  { t: 1, a: ['oc'], c: 'The OpenShift command line: log in, create projects, look at pods.' },
+  { t: 1, a: ['helm'], c: 'Install a packaged app, called a chart, on a Kubernetes cluster.' },
+  { t: 1, a: ['ansible-playbook'], c: 'Run a YAML file of Ansible plays against the hosts in your inventory.' },
+  { t: 1, a: ['ansible-galaxy'], c: 'Install Ansible collections and roles that someone else published.' },
+  { t: 1, a: ['ansible-vault'], c: 'Encrypt an Ansible file of secrets so it can sit safely in Git.' },
+  { t: 1, a: ['systemctl'], c: 'Start, stop, enable or check a service on a systemd host.' },
+  { t: 1, a: ['journalctl'], c: 'Read the log that systemd keeps, filtered by service or by boot.' },
+  { t: 1, a: ['dnf', 'yum'], c: 'Install, update or remove software packages on RHEL.' },
+  { t: 1, a: ['firewall-cmd'], c: 'Open a port or allow a service through the zone-based packet filter on RHEL.' },
+  { t: 1, a: ['nmcli'], c: 'Set up a network connection from the terminal with NetworkManager.' },
+  { t: 1, a: ['subscription-manager'], c: 'Register a RHEL system with Red Hat and see which repositories are enabled.' },
+  { t: 1, a: ['timedatectl'], c: 'Set the time zone or turn network time sync on.' },
+  { t: 1, a: ['toolbox'], c: 'Open a container that holds your dev tools, without changing the host OS.' },
+  { t: 1, a: ['kubectl'], c: 'The upstream Kubernetes command line (oc includes everything it does).' },
+  { t: 1, a: ['tkn'], c: 'Start a pipeline run and follow its logs in OpenShift Pipelines (Tekton).' },
+  { t: 1, a: ['argocd'], c: 'Sync an app to the state in Git, from the terminal, in OpenShift GitOps.' },
+  { t: 1, a: ['virtctl'], c: 'Start, stop or open the console of a virtual machine running on OpenShift.' },
+  { t: 1, a: ['crc'], c: 'Run a small single-node OpenShift cluster on your laptop (OpenShift Local).' },
+
+  { t: 2, a: ['ansible-navigator'], c: 'Run a play inside an execution environment and browse the results in a text UI.' },
+  { t: 2, a: ['ansible-builder'], c: 'Package Python libraries, collections and system packages into an execution environment image.' },
+  { t: 2, a: ['ansible-lint'], c: 'Catch mistakes and style problems in your YAML automation before it runs.' },
+  { t: 2, a: ['ansible-rulebook'], c: 'React to an event, like an alert from monitoring, by running automation on its own.' },
+  { t: 2, a: ['ansible-doc'], c: 'Look up every option a module accepts without leaving the terminal.' },
+  { t: 2, a: ['oc-mirror'], c: 'Copy release and Operator images into a registry for a cluster with no internet access.' },
+  { t: 2, a: ['roxctl'], c: 'Check an image against your Advanced Cluster Security policies from a CI job.' },
+  { t: 2, a: ['kn'], c: 'Deploy a service that scales to zero when nobody calls it (OpenShift Serverless).' },
+  { t: 2, a: ['opm'], c: 'Build a file-based catalog of Operator bundles for a cluster to install from.' },
+  { t: 2, a: ['semanage'], c: 'Let a web server listen on a non-standard port under SELinux, and keep it that way.' },
+  { t: 2, a: ['restorecon'], c: 'Files you moved carry the wrong SELinux label. Put the default labels back.' },
+  { t: 2, a: ['sestatus'], c: 'Show the full SELinux picture: mode, loaded policy and more, not just the mode.' },
+  { t: 2, a: ['tuned-adm'], c: 'Switch the host to a performance profile made for a database or a VM host.' },
+  { t: 2, a: ['leapp'], c: 'Upgrade a RHEL host to the next major version in place.' },
+  { t: 2, a: ['oscap'], c: 'Scan a system against a security profile such as a DISA STIG or a CIS benchmark.' },
+  { t: 2, a: ['bootc'], c: 'Move a host to a new OS image that was built like a container image.' },
+  { t: 2, a: ['insights-client'], c: 'Send this host\u2019s system data to Red Hat Lightspeed so it can flag risks.' },
+  { t: 2, a: ['ss', 'lsof'], c: 'Which process is listening on port 443? Show the listening sockets.' },
+  { t: 2, a: ['crictl'], c: 'Look at the containers on an OpenShift node from below the API, through CRI-O.' },
+  { t: 2, a: ['grubby'], c: 'Add a kernel argument to every boot entry.' },
+  { t: 2, a: ['dracut'], c: 'Rebuild the initial RAM disk the kernel boots with.' },
+  { t: 2, a: ['sos'], c: 'Collect a diagnostic archive to attach to a support case.' },
+  { t: 2, a: ['molecule'], c: 'Spin up throwaway instances to test a role, then destroy them.' },
+  { t: 2, a: ['rsync'], c: 'Copy only what changed between two folders, locally or over SSH.' },
+
+  { t: 3, a: ['oc', 'kubectl'], need: 'get pods|pod|po', c: 'List the pods in your current OpenShift project.' },
+  { t: 3, a: ['oc', 'kubectl'], need: 'logs', c: 'Read what a pod printed to its output.' },
+  { t: 3, a: ['oc'], need: 'new-project', c: 'Create a new OpenShift project to work in.' },
+  { t: 3, a: ['podman', 'docker'], need: 'ps', c: 'List the containers that are running right now.' },
+  { t: 3, a: ['podman', 'docker'], need: 'run', c: 'Start a new container from an image.' },
+  { t: 3, a: ['systemctl'], need: 'status', c: 'Check whether a service is running and see its latest log lines.' },
+  { t: 3, a: ['journalctl'], need: '-u', c: 'Read the log of one service only.' },
+  { t: 3, a: ['journalctl'], need: '-f', c: 'Follow the system log live as new lines arrive.' },
+  { t: 3, a: ['dnf', 'yum'], need: 'install', c: 'Install a package from the enabled repositories.' },
+  { t: 3, a: ['ansible-playbook'], need: '--check|-C', c: 'Dry-run your automation: report what would change without changing anything.' },
+  { t: 3, a: ['ansible-vault'], need: 'encrypt|create', c: 'Lock a vars file that holds a password behind a passphrase.' },
+  { t: 3, a: ['ansible-galaxy'], need: 'collection install', c: 'Fetch one collection by name from the community hub.' },
+  { t: 3, a: ['ansible-navigator'], need: 'run', c: 'Run a playbook inside an execution environment.' },
+  { t: 3, a: ['tar'], need: '-xf', c: 'Unpack the compressed archive release-1.4.tgz.' },
+  { t: 3, a: ['ss'], need: '-tl', c: 'Show the TCP ports this host is listening on.' },
+  { t: 3, a: ['skopeo'], need: 'inspect', c: 'Read an image\u2019s labels and digest in a registry without pulling it.' },
+  { t: 3, a: ['firewall-cmd'], need: '--add-service', c: 'Allow the https service through the host\u2019s packet filter.' },
+  { t: 3, a: ['rpm'], need: '-qf', c: 'Which installed package owns the file /etc/ssh/sshd_config?' },
+  { t: 3, a: ['chmod'], need: '+x|u+x|a+x|755|700|775', c: 'Make a script executable.' },
+  { t: 3, a: ['ssh-keygen'], need: '-t', c: 'Create a key pair for password-free logins to other hosts, of a modern type such as ed25519.' },
+  { t: 3, a: ['git'], need: 'clone', c: 'Copy a remote repository and all its history to your machine.' },
+  { t: 3, a: ['helm'], need: 'install', c: 'Install a chart as a named release.' },
+  { t: 3, a: ['virtctl'], need: 'console', c: 'Open the serial console of a VM on OpenShift Virtualization.' },
+  { t: 3, a: ['bootc'], need: 'upgrade', c: 'Fetch and stage the newest version of the host\u2019s OS image.' },
+  { t: 3, a: ['subscription-manager'], need: 'register', c: 'Register this RHEL host with Red Hat.' },
+  { t: 3, a: ['argocd'], need: 'app sync', c: 'Sync a GitOps application now instead of waiting for the next poll.' }
+];
+
+// ---------- Common forms ----------
+// Each command's common form (the first one is shown; any one listed scores the form bonus).
+// Template words: a literal subcommand or flag must be typed; a|b means either; WORDS WITH CAPITALS,
+// quotes or slashes are placeholders; {word} is an example value that is shown but not required.
+// Flags like -xzf match in any order or split up (-x -z -f). A form with no literal beyond the
+// command name is shown for learning but scores no bonus.
+window.FORMS = {
+  ls: ['ls -l', 'ls -a', 'ls -la'], cd: ['cd DIR'], pwd: ['pwd'], cp: ['cp -r SRC DEST'], mv: ['mv OLD NEW'], rm: ['rm FILE'],
+  mkdir: ['mkdir -p DIR'], rmdir: ['rmdir DIR'], touch: ['touch FILE'], cat: ['cat FILE'], less: ['less FILE'], more: ['more FILE'],
+  head: ['head -n N FILE'], tail: ['tail -f FILE', 'tail -n N FILE'], grep: ['grep -i PATTERN FILE', 'grep -r PATTERN DIR'],
+  find: ['find DIR -name PATTERN'], locate: ['locate NAME'], which: ['which CMD'], whereis: ['whereis CMD'], file: ['file FILE'],
+  stat: ['stat FILE'], wc: ['wc -l FILE'], sort: ['sort -n FILE'], uniq: ['uniq -c'], cut: ['cut -d DELIM -f N FILE'],
+  tr: ['tr SET1 SET2'], sed: ["sed 's/OLD/NEW/g' FILE", 'sed -i SCRIPT FILE'], awk: ["awk '{print $1}' FILE"], diff: ['diff -u OLD NEW'],
+  tee: ['tee -a FILE'], xargs: ['xargs CMD'], echo: ['echo TEXT'], printf: ['printf FORMAT ARGS'], man: ['man CMD'], info: ['info CMD'],
+  history: ['history'], alias: ["alias NAME='COMMAND'"], clear: ['clear'], chmod: ['chmod +x|u+x|a+x|755 FILE'],
+  chown: ['chown -R USER:GROUP DIR'], chgrp: ['chgrp GROUP FILE'], umask: ['umask'], ln: ['ln -s TARGET LINK'],
+  tar: ['tar -xzf FILE.tar.gz', 'tar -xf FILE.tar', 'tar -czf ARCHIVE.tar.gz DIR', 'tar -cf ARCHIVE.tar DIR', 'tar -tf FILE.tar'],
+  gzip: ['gzip FILE'], gunzip: ['gunzip FILE.gz'], zip: ['zip -r ARCHIVE.zip DIR'], unzip: ['unzip ARCHIVE.zip'], xz: ['xz -d FILE.xz'],
+  du: ['du -sh DIR'], df: ['df -h'], free: ['free -h'], top: ['top'], htop: ['htop'], ps: ['ps aux', 'ps -ef'],
+  kill: ['kill PID'], killall: ['killall NAME'], pkill: ['pkill -f PATTERN'], pgrep: ['pgrep -l NAME'], nice: ['nice -n N CMD'],
+  renice: ['renice -n N -p PID'], uptime: ['uptime'], uname: ['uname -r', 'uname -a'], hostname: ['hostname'],
+  hostnamectl: ['hostnamectl set-hostname|hostname NAME', 'hostnamectl status'], whoami: ['whoami'], id: ['id USER'], who: ['who'], w: ['w USER'],
+  last: ['last reboot'], su: ['su - USER'], sudo: ['sudo CMD'], useradd: ['useradd -m USER'], usermod: ['usermod -aG GROUP USER'],
+  userdel: ['userdel -r USER'], groupadd: ['groupadd GROUP'], passwd: ['passwd USER'], chage: ['chage -l USER'], ssh: ['ssh USER@HOST'],
+  scp: ['scp FILE USER@HOST:PATH'], sftp: ['sftp USER@HOST'], rsync: ['rsync -av SRC DEST'], curl: ['curl -O URL', 'curl -L URL'],
+  wget: ['wget URL'], ping: ['ping -c N HOST'], ip: ['ip addr|a|address', 'ip route|r', 'ip link'], ss: ['ss -tlnp', 'ss -tl'],
+  nmcli: ['nmcli connection|con|c show', 'nmcli device|dev|d status'], nmtui: ['nmtui'], dig: ['dig NAME', 'dig +short NAME'],
+  nslookup: ['nslookup NAME'], host: ['host NAME'], tracepath: ['tracepath HOST'], traceroute: ['traceroute HOST'],
+  systemctl: ['systemctl status UNIT', 'systemctl start|stop|restart|reload|enable|disable|is-active UNIT'],
+  journalctl: ['journalctl -u UNIT', 'journalctl -f', 'journalctl -b'],
+  dnf: ['dnf install PACKAGE', 'dnf update|upgrade|remove|search|info|list|history|provides'], yum: ['yum install PACKAGE', 'yum update|remove|search|info|list'],
+  rpm: ['rpm -qa', 'rpm -qi PACKAGE', 'rpm -ql PACKAGE', 'rpm -qf FILE'],
+  'firewall-cmd': ['firewall-cmd --list-all', 'firewall-cmd --add-service=SERVICE', 'firewall-cmd --add-port=PORT/tcp', 'firewall-cmd --reload'],
+  getenforce: ['getenforce'], setenforce: ['setenforce 0|1|permissive|enforcing'], sestatus: ['sestatus'],
+  semanage: ['semanage port -l', 'semanage port -a -t TYPE -p tcp PORT', 'semanage fcontext -a -t TYPE PATH', 'semanage boolean -l'],
+  restorecon: ['restorecon -Rv PATH'], chcon: ['chcon -t TYPE FILE'], setsebool: ['setsebool -P BOOLEAN on|off|1|0'], getsebool: ['getsebool -a'],
+  mount: ['mount DEVICE DIR', 'mount -a'], umount: ['umount DIR'], lsblk: ['lsblk -f'], blkid: ['blkid DEVICE'], fdisk: ['fdisk -l'],
+  parted: ['parted DEVICE print'], mkfs: ['mkfs -t xfs|ext4 DEVICE', 'mkfs.xfs DEVICE'], fsck: ['fsck DEVICE'], pvcreate: ['pvcreate DEVICE'],
+  vgcreate: ['vgcreate VG DEVICE'], lvcreate: ['lvcreate -L SIZE -n NAME VG'], lvextend: ['lvextend -r -L +SIZE LV'],
+  xfs_growfs: ['xfs_growfs MOUNTPOINT'], stratis: ['stratis pool create POOL DEVICE', 'stratis pool list'],
+  timedatectl: ['timedatectl set-timezone ZONE', 'timedatectl set-ntp true', 'timedatectl status'],
+  localectl: ['localectl set-locale LANG=LOCALE', 'localectl set-keymap MAP', 'localectl status'], chronyc: ['chronyc sources', 'chronyc tracking'],
+  crontab: ['crontab -e', 'crontab -l'], at: ['at TIME'], date: ['date'], cal: ['cal'], dmesg: ['dmesg -T', 'dmesg -w'], lscpu: ['lscpu'],
+  lsof: ['lsof -i :PORT'], vmstat: ['vmstat DELAY'], iostat: ['iostat -x'], sar: ['sar -u'],
+  'tuned-adm': ['tuned-adm profile PROFILE', 'tuned-adm active|list|recommend'],
+  'subscription-manager': ['subscription-manager register', 'subscription-manager status|identity', 'subscription-manager repos --list-enabled|--enable'],
+  'insights-client': ['insights-client --register', 'insights-client --status'], 'rpm-ostree': ['rpm-ostree status', 'rpm-ostree upgrade|rollback'],
+  bootc: ['bootc status', 'bootc upgrade|switch|rollback'], leapp: ['leapp preupgrade', 'leapp upgrade'], sos: ['sos report'],
+  kdumpctl: ['kdumpctl status'], grubby: ['grubby --default-kernel', 'grubby --info=ALL', 'grubby --update-kernel=ALL --args=ARGS'],
+  dracut: ['dracut -f'], modprobe: ['modprobe MODULE', 'modprobe -r MODULE'], lsmod: ['lsmod'], sysctl: ['sysctl -a', 'sysctl -w KEY=VALUE'],
+  nano: ['nano FILE'], vi: ['vi FILE'], vim: ['vim FILE'],
+  git: ['git status', 'git clone|add|commit|log|diff|push|pull|switch|checkout|branch'], make: ['make'], gcc: ['gcc -o PROGRAM FILE.c'],
+  python3: ['python3 -m MODULE', 'python3 SCRIPT.py'], export: ['export NAME=VALUE'], env: ['env'], source: ['source FILE'],
+  exit: ['exit 0'], reboot: ['reboot'], shutdown: ['shutdown -h|-r|-P now'], watch: ['watch -n N CMD'], screen: ['screen -r'],
+  tmux: ['tmux new|attach|a|ls'], base64: ['base64 -d FILE'], sha256sum: ['sha256sum -c SUMSFILE'], 'ssh-keygen': ['ssh-keygen -t ed25519|rsa|ecdsa'],
+  'ssh-copy-id': ['ssh-copy-id USER@HOST'], openssl: ['openssl x509 -in CERT -noout -text', 'openssl x509 -in CERT -text'], 'update-crypto-policies': ['update-crypto-policies --show', 'update-crypto-policies --set POLICY'],
+  aide: ['aide --check', 'aide --init'], oscap: ['oscap xccdf eval --profile PROFILE FILE'], ausearch: ['ausearch -m AVC'],
+  'fapolicyd-cli': ['fapolicyd-cli --list', 'fapolicyd-cli --update'],
+
+  podman: ['podman run IMAGE', 'podman ps|images|pull|build|exec|logs|stop|rm|push|login|inspect'],
+  buildah: ['buildah build -t TAG .', 'buildah bud|from|commit|push|images'], skopeo: ['skopeo inspect docker://IMAGE', 'skopeo copy|sync|list-tags'],
+  'podman-compose': ['podman-compose up', 'podman-compose down'], toolbox: ['toolbox enter', 'toolbox create|list'], crun: ['crun list'], runc: ['runc list'],
+  conmon: ['conmon --version'], crictl: ['crictl ps', 'crictl pods|images|logs|inspect'], docker: ['docker run IMAGE', 'docker ps|images|pull|build'],
+
+  oc: ['oc get pods|pod|po', 'oc login|new-app|new-project|project|logs|describe|apply|delete|rsh|adm|status'],
+  kubectl: ['kubectl get pods|pod|po', 'kubectl apply|describe|logs|delete|exec|create'],
+  helm: ['helm install RELEASE CHART', 'helm list|upgrade|uninstall|rollback', 'helm repo add NAME URL'], odo: ['odo dev', 'odo init|deploy'],
+  kn: ['kn service create NAME --image IMAGE', 'kn service list'], tkn: ['tkn pipeline start PIPELINE', 'tkn pipeline|pipelinerun|taskrun list|logs'],
+  argocd: ['argocd app sync APP', 'argocd app list|get', 'argocd login'], opm: ['opm render BUNDLE', 'opm init|validate|serve'],
+  'operator-sdk': ['operator-sdk init', 'operator-sdk create api', 'operator-sdk bundle validate'], kustomize: ['kustomize build DIR'],
+  'openshift-install': ['openshift-install create cluster', 'openshift-install create install-config|manifests|ignition-configs'],
+  'oc-mirror': ['oc mirror --config IMAGESET.yaml docker://REGISTRY', 'oc-mirror --config IMAGESET.yaml docker://REGISTRY'],
+  roxctl: ['roxctl image check --image IMAGE', 'roxctl image scan --image IMAGE', 'roxctl deployment check'],
+  virtctl: ['virtctl console VM', 'virtctl start|stop|restart|ssh VM'], istioctl: ['istioctl analyze', 'istioctl proxy-status'],
+  crc: ['crc start', 'crc setup|stop|status|delete'], rosa: ['rosa create cluster', 'rosa login', 'rosa list clusters'],
+  ocm: ['ocm login', 'ocm list clusters'], kubeadm: ['kubeadm init', 'kubeadm join'], minikube: ['minikube start', 'minikube stop|status|delete'],
+  kind: ['kind create cluster', 'kind delete cluster'],
+
+  ansible: ['ansible {all} -m {ping}'],
+  'ansible-playbook': ['ansible-playbook -i INVENTORY PLAYBOOK.yml', 'ansible-playbook --check|-C PLAYBOOK.yml', 'ansible-playbook --syntax-check PLAYBOOK.yml'],
+  'ansible-galaxy': ['ansible-galaxy collection install {community.general}', 'ansible-galaxy role|collection install|list|init', 'ansible-galaxy install -r REQUIREMENTS.yml'],
+  'ansible-vault': ['ansible-vault encrypt FILE', 'ansible-vault create|edit|view|decrypt|encrypt_string'],
+  'ansible-doc': ['ansible-doc -l', 'ansible-doc {ansible.builtin.copy}'], 'ansible-inventory': ['ansible-inventory --graph', 'ansible-inventory --list'],
+  'ansible-config': ['ansible-config dump', 'ansible-config view|list|init'], 'ansible-navigator': ['ansible-navigator run PLAYBOOK.yml', 'ansible-navigator images|collections|doc|exec|inventory'],
+  'ansible-builder': ['ansible-builder build -t TAG', 'ansible-builder create'], 'ansible-lint': ['ansible-lint PLAYBOOK.yml', 'ansible-lint --fix'],
+  'ansible-pull': ['ansible-pull -U REPO_URL'], 'ansible-console': ['ansible-console -i INVENTORY'], 'ansible-test': ['ansible-test sanity', 'ansible-test units|integration'],
+  'ansible-creator': ['ansible-creator init collection NAMESPACE.NAME', 'ansible-creator init playbook|execution_env'],
+  'ansible-rulebook': ['ansible-rulebook -r RULEBOOK.yml -i INVENTORY'], molecule: ['molecule test', 'molecule create|converge|verify|destroy'],
+  awx: ['awx job_templates list', 'awx job_templates launch', 'awx login']
+};
+
+// Commands typed under another name: mkfs.xfs is mkfs, `oc mirror` is the oc-mirror plugin.
+window.ALIAS = { 'mkfs.xfs': 'mkfs', 'mkfs.ext4': 'mkfs' };
+window.PLUGIN = { 'oc mirror': 'oc-mirror' };
+
+// Linux commands for running a RHEL system (worth more than the everyday file and text tools).
+window.ADMIN = ['systemctl', 'journalctl', 'dnf', 'yum', 'rpm', 'firewall-cmd', 'getenforce', 'setenforce', 'sestatus', 'semanage', 'restorecon', 'chcon',
+  'setsebool', 'getsebool', 'nmcli', 'nmtui', 'hostnamectl', 'timedatectl', 'localectl', 'chronyc', 'tuned-adm', 'subscription-manager', 'insights-client',
+  'rpm-ostree', 'bootc', 'leapp', 'sos', 'kdumpctl', 'grubby', 'dracut', 'modprobe', 'lsmod', 'sysctl', 'pvcreate', 'vgcreate', 'lvcreate', 'lvextend',
+  'xfs_growfs', 'stratis', 'lsblk', 'blkid', 'parted', 'fdisk', 'mkfs', 'fsck', 'mount', 'umount', 'useradd', 'usermod', 'userdel', 'groupadd', 'chage',
+  'update-crypto-policies', 'aide', 'oscap', 'ausearch', 'fapolicyd-cli', 'ss', 'ip', 'openssl', 'ssh-keygen', 'crontab', 'lsof', 'sar', 'iostat',
+  'vmstat', 'dmesg', 'ssh-copy-id', 'rsync', 'kill', 'renice'];
+
+// Where to read more. Shell builtins use `help`, Go-based CLIs and the Ansible tools use --help;
+// everything else has a man page. ansible-doc is for modules (shown on the end screen).
+window.BUILTINS = ['cd', 'alias', 'history', 'umask', 'export', 'source', 'exit'];
+window.HELP_FLAG = ['oc', 'kubectl', 'helm', 'odo', 'kn', 'tkn', 'argocd', 'opm', 'operator-sdk', 'kustomize', 'openshift-install', 'oc-mirror', 'roxctl',
+  'virtctl', 'istioctl', 'crc', 'rosa', 'ocm', 'kubeadm', 'minikube', 'kind', 'crictl', 'toolbox', 'podman-compose', 'bootc', 'stratis', 'leapp',
+  'ansible', 'ansible-playbook', 'ansible-galaxy', 'ansible-vault', 'ansible-doc', 'ansible-inventory', 'ansible-config', 'ansible-navigator',
+  'ansible-builder', 'ansible-lint', 'ansible-pull', 'ansible-console', 'ansible-test', 'ansible-creator', 'ansible-rulebook', 'molecule', 'awx', 'docker'];

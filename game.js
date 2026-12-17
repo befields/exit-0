@@ -3,12 +3,19 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
-  const AUD = window.ExitAudio, BANK = window.BANK, POOL = window.EXPRESS_POOL;
-  const ROUND = 60000, CAP = 120000, BONUS = 10000, COMBO_GAP = 5000, HOT_EVERY = 15000, NROWS = 7;
+  const AUD = window.ExitAudio, BANK = window.BANK, EXPRESS = window.EXPRESS, FORMS = window.FORMS, ALIAS = window.ALIAS, PLUGIN = window.PLUGIN;
+  const ADMIN = new Set(window.ADMIN), BUILTINS = new Set(window.BUILTINS), HELP_FLAG = new Set(window.HELP_FLAG);
+  const ROUND = 60000, CAP = 120000, BONUS = 10000, COMBO_GAP = 5000, HOT_EVERY = 20000, NROWS = 7, WHY_GUARD = 1200;
+  // Points: everyday Linux tools 50, RHEL admin tools 100, container / OpenShift / Ansible CLIs 150; the common form adds 100.
+  const FORM_BONUS = 100;
+  const baseOf = (n) => BANK[n][0] !== 'lin' ? 150 : ADMIN.has(n) ? 100 : 50;
+  // The commands the title card shows as examples: their forms are on screen, so they earn no form bonus.
+  const TITLE_SHOWN = ['pwd', 'podman', 'ansible-playbook', 'ls', 'oc', 'systemctl'];
   const START_TGT = { lin: 5, con: 2, ocp: 2, ans: 2 }, STEP = { lin: 5, con: 2, ocp: 2, ans: 2 };
   const LINES = ['lin', 'con', 'ocp', 'ans'];
   const LINE_NAME = { lin: 'LINUX', con: 'CONTAINERS', ocp: 'OPENSHIFT', ans: 'ANSIBLE' };
   const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
+  const HINT = '<b>Enter</b> send &nbsp; <b>Esc</b> pause';
 
   // ---------- settings ----------
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -21,12 +28,70 @@
   function fresh() {
     return { phase: 'title', start: 0, remain: ROUND, score: 0, mult: 1, lastHit: 0, typed: new Set(), list: [],
       counts: { lin: 0, con: 0, ocp: 0, ans: 0 }, hot: pickHot(new Set(), null), hotSince: 0, lastSec: 60, expressHits: 0,
-      total: ROUND, tgt: { ...START_TGT }, cleared: { lin: 0, con: 0, ocp: 0, ans: 0 }, bonus: 0, wind: null };
+      total: ROUND, tgt: { ...START_TGT }, cleared: { lin: 0, con: 0, ocp: 0, ans: 0 }, bonus: 0, wind: null,
+      // learning state: forms used, what was shown (no form bonus then), misses to bring back, misses for the end screen
+      forms: 0, prompted: new Set(TITLE_SHOWN), used: new Set(), redo: [], sinceMiss: 9, hotRedo: false, reserved: new Map(),
+      tierHits: 0, missed: [], shortMiss: [], typos: [], formDone: new Set() };
   }
-  function pickHot(typed, cur) {
-    const opts = POOL.filter((c) => !typed.has(c) && c !== cur);
+  function pickHot(typed, cur) { return pickClue({ typed, used: new Set(), tierHits: 0, formDone: new Set() }, cur); }
+  function tierNow(st) { return Math.min(3, 1 + Math.floor(st.tierHits / 2)); }
+  function pickClue(st, cur) {
+    const ok = (e) => e !== cur && !st.used.has(e) && (e.t === 3 ? !st.formDone.has(e) : !e.a.some((a) => st.typed.has(a)));
+    let opts = EXPRESS.filter((e) => e.t === tierNow(st) && ok(e));
+    if (!opts.length) opts = EXPRESS.filter(ok);
     return opts.length ? opts[Math.floor(Math.random() * opts.length)] : null;
   }
+
+  // ---------- commands, forms and help ----------
+  const showForm = (f) => f.replace(/\|[^\s]+/g, '').replace(/[{}]/g, '');
+  const primaryForm = (n) => showForm(FORMS[n][0]);
+  const helpFor = (n) => n === 'oc-mirror' ? 'oc mirror --help' : BUILTINS.has(n) ? `help ${n}` : HELP_FLAG.has(n) ? `${n} --help` : `man ${n}`;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // what was typed: the command (after sudo, aliases and oc plugins) and its words
+  function parse(raw) {
+    let t = raw.trim().replace(/^\$\s*/, '').split(/\s+/).filter(Boolean);
+    if (!t.length) return null;
+    t[0] = t[0].toLowerCase();
+    if (t[0] === 'sudo' && t.length > 1 && (BANK[t[1].toLowerCase()] || ALIAS[t[1].toLowerCase()])) { t = t.slice(1); t[0] = t[0].toLowerCase(); }
+    let name = ALIAS[t[0]] || t[0];
+    if (t.length > 1 && PLUGIN[t[0] + ' ' + t[1]]) name = PLUGIN[t[0] + ' ' + t[1]];
+    return { name, tokens: t, args: t.slice(1) };
+  }
+  // a template word is a literal (must be typed) unless it holds a capital, a quote, a slash, a $ or {braces}
+  function literals(tmpl, name) {
+    const w = tmpl.split(/\s+/), lits = [];
+    if (w[0] !== name) lits.push({ first: w[0] });
+    for (const tok of w.slice(1)) {
+      if (/^--/.test(tok)) lits.push({ alts: tok.split('|').map((a) => a.split('=')[0]) });
+      else if (/^-/.test(tok)) lits.push({ alts: tok.split('|') });
+      else if (/^[a-z0-9+_][a-z0-9.+_:|-]*$/.test(tok)) lits.push({ alts: tok.split('|') });
+    }
+    return lits;
+  }
+  function matchTpl(p, tmpl) {
+    const lits = literals(tmpl, p.name);
+    if (!lits.length) return false;
+    const args = p.tokens.slice(1), words = args.filter((a) => !a.startsWith('-'));
+    const letters = new Set();
+    args.forEach((a) => { const m = /^-([a-zA-Z]+)/.exec(a); if (m && !a.startsWith('--')) [...m[1]].forEach((c) => letters.add(c)); });
+    if (p.name === 'tar' && args[0] && /^[a-zA-Z]+$/.test(args[0])) [...args[0]].forEach((c) => letters.add(c)); // old style: tar xzf
+    let wi = 0;
+    for (const l of lits) {
+      if (l.first) { if (p.tokens[0] !== l.first) return false; continue; }
+      const one = (a) => {
+        if (a.startsWith('--')) return args.some((x) => x === a || x.startsWith(a + '='));
+        if (a.startsWith('-')) return args.includes(a) || (/^-[a-zA-Z]+$/.test(a) && [...a.slice(1)].every((c) => letters.has(c)));
+        return null; // a word: checked in order below
+      };
+      if (l.alts[0].startsWith('-')) { if (!l.alts.some(one)) return false; continue; }
+      let found = -1;
+      for (let i = wi; i < words.length && found < 0; i++) if (l.alts.includes(words[i])) found = i;
+      if (found < 0) return false;
+      wi = found + 1;
+    }
+    return true;
+  }
+  const matchForm = (p) => (FORMS[p.name] || []).find((f) => matchTpl(p, f)) || null;
   const best = () => ({ score: +localStorage.getItem('exit0.best') || 0, cars: +localStorage.getItem('exit0.bestCars') || 0 });
 
   // ---------- flaps ----------
@@ -88,9 +153,9 @@
   function rowHTML(e, i) {
     const cls = i > 2 ? 'old' : '';
     if (!e) return `<div class="row empty ${cls}" style="grid-template-columns:${L.P.cols}"><span class="flaps at">${flap('', 4)}</span><span class="flaps cmd">${flap('', L.P.cmdN, L.port ? 'sm' : '')}</span><span></span><span></span>${L.port ? '' : '<span></span>'}</div>`;
-    const set = e.express ? 'exp' : e.line, label = e.express ? 'EXPRESS ×2' : LINE_NAME[e.line];
+    const set = e.express ? 'exp' : e.line, label = e.express ? `EXPRESS ×${e.xm}` : LINE_NAME[e.line];
     return `<div class="row ${cls}" style="grid-template-columns:${L.P.cols}"><span class="flaps at">${flap(e.at, 4)}</span><span class="flaps cmd">${flap(i === 0 && e.fresh ? '' : e.name, L.P.cmdN, L.port ? 'sm' : '')}</span>` +
-      `<span class="set ${set}">${label}</span><span class="pts">+${e.pts}</span>${L.port ? '' : `<span class="status ${e.express ? 'gold' : ''}">${e.express ? '★ EXPRESS' : '✔ EXIT 0'}</span>`}</div>`;
+      `<span class="set ${set}">${label}</span><span class="pts">+${e.pts}</span>${L.port ? '' : `<span class="status ${e.express ? 'gold' : ''}">${e.express ? '★ EXPRESS' : e.form ? '✔ FORM' : '✔ EXIT 0'}</span>`}</div>`;
   }
   function renderRows(animateTop) {
     const rows = [];
@@ -114,18 +179,18 @@
     $('mult').textContent = '×' + S.mult; $('lamp').classList.toggle('on', S.mult > 1);
     renderClue();
   }
-  // the express shows what a command does, never its name
-  function clueText(c) {
-    if (!c) return 'Every express is on your train!';
-    const esc = c.replace(/[-]/g, '\\-');
-    return BANK[c][1].replace(new RegExp('(^|[^a-z-])' + esc + '(?![a-z-])', 'gi'), '$1____');
-  }
+  // the express describes a job, never the tool's name; tier 1 and second tries show the answer's length
+  const clueKey = () => S.hot ? S.hot.c + (S.hotRedo ? '#2' : '') : '';
   function renderClue() {
-    if ($('hot').dataset.c === (S.hot || '')) return;
-    $('hot').dataset.c = S.hot || '';
-    $('hot').textContent = clueText(S.hot);
-    $('hotlen').textContent = S.hot ? S.hot.replace(/[^-]/g, '_') : '';
-    $('hotlen').setAttribute('aria-label', S.hot ? S.hot.length + ' characters' : '');
+    if ($('hot').dataset.c === clueKey()) return;
+    $('hot').dataset.c = clueKey();
+    const c = S.hot;
+    $('hot').textContent = c ? c.c : 'Every express is on your train!';
+    $('hotlbl').textContent = !c ? 'NEXT EXPRESS' : S.hotRedo ? 'SECOND TRY ×1' : `NEXT EXPRESS ×${c.t + 1}`;
+    const showLen = c && (c.t === 1 || S.hotRedo);
+    $('hotlen').textContent = !c ? '' : (showLen ? c.a[0].replace(/[^-]/g, '_') : '') + (c.need ? (showLen ? ' + FORM' : 'NAME + FORM') : '');
+    $('hotlen').setAttribute('aria-label', !c ? '' : (showLen ? c.a[0].length + ' characters' : '') + (c.need ? ', name and common form' : ''));
+    $('console').querySelector('.hot').classList.toggle('redo', !!(c && S.hotRedo));
   }
 
   // ---------- ticker ----------
@@ -269,31 +334,115 @@
     c.classList.add(cls); if (cls === 'no' && motion()) c.classList.add('shake');
     clearTimeout(flash.t); flash.t = setTimeout(() => c.classList.remove('ok', 'no', 'shake'), 420);
   }
+  // a mistake: the why line stays under the command field (and on the board) until the next command scores
+  function mistake(text) {
+    AUD.miss(); flash('no'); ticker(text, true);
+    const h = $('hint'); h.textContent = '✗ ' + text; h.classList.add('why');
+    $('fb').textContent = '';
+  }
+  function clearWhyLine() { const h = $('hint'); if (h.classList.contains('why')) { h.classList.remove('why'); h.innerHTML = HINT; } }
   function submit(raw) {
-    let w = raw.trim().toLowerCase().replace(/^\$\s*/, '').split(/\s+/)[0] || '';
-    if (!w) return;
-    if (S.phase !== 'play') return;
-    const now = performance.now();
-    if (S.typed.has(w)) { AUD.dup(); flash('no'); ticker(`${w} is already on your train. Try another!`, true); $('fb').textContent = ''; return; }
-    const hit = BANK[w];
+    const p = parse(raw);
+    if (!p || S.phase !== 'play') return;
+    const now = performance.now(), w = p.name, hit = BANK[w], c = S.hot;
+    // the Express: the right tool for the job (and its form, at tier 3)
+    if (c && hit && c.a.includes(w) && (!c.need || matchTpl(p, w + ' ' + c.need))) return expressHit(p, now);
     if (!hit) {
-      const sg = suggest(w); AUD.miss(); flash('no');
+      const sg = suggest(w);
+      if (sg && S.typos.length < 6) S.typos.push({ typed: w, meant: sg });
       S.mult = 1; renderSigns();
-      ticker(sg ? `${w}: not a command we know. Did you mean ${sg}?` : `${w}: not a command we know (yet)`, true);
-      $('fb').textContent = ''; return;
+      return mistake(sg ? `${w}: not a command we know. Did you mean ${sg}?` : `${w}: not a command we know (yet)`);
     }
+    if (S.reserved.has(w)) return mistake(`Save ${w} for its second try: its Express clue comes back soon.`);
+    if (S.typed.has(w)) { AUD.dup(); flash('no'); ticker(`${w} is already on your train. Try another!`, true); $('fb').textContent = ''; return; }
+    if (w.length <= 2 && !p.args.length) {
+      S.prompted.add(w); if (!S.shortMiss.includes(w)) S.shortMiss.push(w);
+      return mistake(`${w} on its own doesn't count: short names need their common form, like ${primaryForm(w)}`);
+    }
+    const form = matchForm(p), bonus = form && !S.prompted.has(w) && literals(form, w).length ? FORM_BONUS : 0;
     S.mult = S.lastHit && now - S.lastHit < COMBO_GAP ? Math.min(4, S.mult + 1) : 1;
     S.lastHit = now;
-    const express = w === S.hot, pts = 100 * S.mult * (express ? 2 : 1);
-    S.score += pts; S.typed.add(w); S.counts[hit[0]]++;
-    const elapsed = Math.floor((now - S.start) / 1000);
-    S.list.push({ name: w, line: hit[0], desc: hit[1], pts, express, at: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`, fresh: true });
-    if (express) { S.expressHits++; S.hot = pickHot(S.typed, S.hot); S.hotSince = now; AUD.express(); } else AUD.hit(S.mult);
-    flash('ok'); renderRows(true); renderSigns(); drawTrain(true);
+    const pts = (baseOf(w) + bonus) * S.mult;
+    if (form) S.forms++;
+    addCar(w, pts, { form, formShown: !!form && !bonus }, now);
+    AUD.hit(S.mult);
+    let msg = `${w} · ${hit[1]}`;
+    msg += form ? ` · ✓ form ${showForm(form)}${bonus ? ' +' + FORM_BONUS : ' (shown on screen, no bonus)'}` : ` · common form: ${primaryForm(w)}`;
+    S.prompted.add(w);
+    afterHit(w, pts, false, msg, now);
+  }
+  function addCar(w, pts, extra, now) {
+    const hit = BANK[w], elapsed = Math.floor((now - S.start) / 1000), fresh = !S.typed.has(w);
+    S.score += pts;
+    if (fresh) { S.typed.add(w); S.counts[hit[0]]++; }
+    S.list.push(Object.assign({ name: w, line: hit[0], desc: hit[1], pts, express: false, counts: fresh,
+      at: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`, fresh: true }, extra));
+  }
+  function afterHit(w, pts, express, msg, now) {
+    clearWhyLine(); flash('ok'); renderRows(true); renderSigns(); drawTrain(true);
     popText(`+${pts}`, express || S.mult > 1);
     $('fb').textContent = S.mult > 1 ? `×${S.mult}` : '';
-    ticker(`${w} · ${hit[1]}`);
-    if (S.counts[hit[0]] >= S.tgt[hit[0]]) clearLine(hit[0], now);
+    ticker(msg);
+    const k = BANK[w][0];
+    if (S.list[S.list.length - 1].counts && S.counts[k] >= S.tgt[k]) clearLine(k, now);
+  }
+  function expressHit(p, now) {
+    const c = S.hot, w = p.name, redo = S.hotRedo, before = tierNow(S);
+    S.mult = S.lastHit && now - S.lastHit < COMBO_GAP ? Math.min(4, S.mult + 1) : 1;
+    S.lastHit = now;
+    const form = matchForm(p), xm = redo ? 1 : c.t + 1;
+    const bonus = form && !redo && !S.prompted.has(w) && !c.need && literals(form, w).length ? FORM_BONUS : 0;
+    const pts = (baseOf(w) * xm + bonus) * S.mult;
+    if (form) S.forms++;
+    c.a.forEach((a) => S.reserved.delete(a));
+    if (c.t === 3) S.formDone.add(c);
+    const miss = S.missed.find((m) => m.clue === c); if (miss) miss.second = 'solved';
+    if (!redo) S.tierHits++;
+    S.expressHits++;
+    addCar(w, pts, { express: true, xm, form }, now);
+    S.prompted.add(w);
+    AUD.express();
+    let msg = `★ Express${redo ? ' second try' : ''}! ${c.need ? w + ' ' + showForm(c.need) : w} · ${BANK[w][1]}`;
+    if (tierNow(S) > before) msg += tierNow(S) === 2 ? ' · Express tier 2: no length hint now, ×3' : ' · Express tier 3: name the tool AND its common form, ×4';
+    nextClue(now);
+    afterHit(w, pts, true, msg, now);
+  }
+  function nextClue(now) {
+    S.hotRedo = false;
+    if (S.redo.length && (S.sinceMiss >= 1 || S.remain < HOT_EVERY * 1.5)) { S.hot = S.redo.shift(); S.hotRedo = true; }
+    else { S.hot = pickClue(S, S.hot); if (S.hot) S.used.add(S.hot); S.sinceMiss++; }
+    S.hotSince = now; renderSigns();
+    const h = $('console').querySelector('.hot'); h.classList.remove('flip'); h.getBoundingClientRect(); h.classList.add('flip');
+  }
+  // a missed Express clue: play stops on a card that says what the answer was and why, until the player moves on
+  function missExpress(now) {
+    const c = S.hot, redo = S.hotRedo, ans = c.a[0];
+    let m = S.missed.find((x) => x.clue === c);
+    if (!m) { m = { clue: c, second: 'pending' }; S.missed.push(m); }
+    if (redo) m.second = 'missed';
+    else {
+      S.redo.push(c); S.sinceMiss = 0;
+      if (!c.need) c.a.forEach((a) => S.reserved.set(a, c)); // name clues: the answer is saved for its second try
+    }
+    c.a.forEach((a) => S.prompted.add(a));
+    S.phase = 'why'; S.pausedAt = now; S.whyAt = now; cancelAnimationFrame(raf); AUD.miss();
+    $('w-kick').textContent = redo ? 'Second try missed' : 'Express missed';
+    $('w-clue').textContent = c.c;
+    $('w-ans').textContent = c.need ? `${ans} ${showForm(c.need)}` : ans;
+    $('w-desc').textContent = `${ans}: ${BANK[ans][1]}.` + (c.a.length > 1 ? ` (${c.a.slice(1).join(' or ')} works too.)` : '');
+    $('w-form').textContent = primaryForm(ans);
+    $('w-help').textContent = helpFor(ans);
+    $('w-next').textContent = redo ? 'It is on your end-of-shift list to learn.' : 'This clue comes back later in this shift for a second try. Remember the answer!';
+    const b = $('b-why'); b.disabled = true; setTimeout(() => { b.disabled = false; if (S.phase === 'why') b.focus(); }, WHY_GUARD);
+    $('cmd').value = ''; $('cmd').blur(); show('ov-why');
+    $('live').textContent = `Express missed. The job: ${c.c} The answer: ${$('w-ans').textContent}. ${$('w-desc').textContent}`;
+  }
+  function closeWhy() {
+    if (S.phase !== 'why' || performance.now() - S.whyAt < WHY_GUARD) return;
+    const now = performance.now(), d = now - S.pausedAt;
+    S.start += d; S.lastHit += d; S.wind = null;
+    S.remain = S.total - (now - S.start);
+    S.phase = 'play'; show(null); nextClue(now); $('cmd').focus(); loop();
   }
   function clearLine(k, now) {
     S.cleared[k]++; S.tgt[k] += STEP[k];
@@ -319,17 +468,17 @@
 
   // ---------- game flow ----------
   let raf = null;
-  function show(id) { ['ov-title', 'ov-pause', 'ov-results'].forEach((o) => $(o).classList.toggle('hidden', o !== id)); }
+  function show(id) { ['ov-title', 'ov-pause', 'ov-results', 'ov-why'].forEach((o) => $(o).classList.toggle('hidden', o !== id)); }
   function toTitle() {
     S = fresh(); S.phase = 'title'; cancelAnimationFrame(raf);
-    $('cmd').value = ''; $('cmd').blur(); show('ov-title'); layout();
+    $('cmd').value = ''; $('cmd').blur(); show('ov-title'); clearWhyLine(); layout();
     ticker('Type any real command. Every new one adds a carriage to your train.');
-    const b = best(); $('t-best').textContent = b.score ? `Your best: ${b.score.toLocaleString()} points · ${b.cars} carriages` : 'Tip: just the command name is enough, like podman or oc.';
+    const b = best(); $('t-best').textContent = b.score ? `Your best: ${b.score.toLocaleString()} points · ${b.cars} carriages` : 'Tip: container, OpenShift and Ansible CLIs score the most.';
     AUD.music('title'); setTimeout(() => $('b-start').focus(), 50);
   }
   function startGame() {
     AUD.unlock();
-    S = fresh(); S.phase = 'count'; show(null); layout();
+    S = fresh(); S.phase = 'count'; show(null); clearWhyLine(); layout();
     const inp = $('cmd'); inp.value = ''; inp.focus();
     ticker('Get ready…'); AUD.music('play');
     const big = $('big'); let n = 3;
@@ -338,7 +487,7 @@
       if (n > 0) { big.textContent = n; AUD.tickTock(false); n--; setTimeout(step, 650); }
       else {
         big.textContent = 'GO!'; AUD.whistle(); setTimeout(() => { if (big.textContent === 'GO!') big.textContent = ''; }, 600);
-        S.phase = 'play'; S.start = performance.now(); S.remain = S.total; S.hotSince = S.start;
+        S.phase = 'play'; S.start = performance.now(); S.remain = S.total; S.hotSince = S.start; if (S.hot) S.used.add(S.hot);
         ticker('Go! Type a command and press Enter.'); loop();
       }
     };
@@ -353,11 +502,7 @@
       const sec = Math.ceil(S.remain / 1000);
       if (sec !== S.lastSec) { S.lastSec = sec; if (sec <= 10 && sec > 0) { AUD.tickTock(sec <= 3); AUD.music('urgent'); } else if (sec > 10) AUD.music('play'); }
       if (S.mult > 1 && now - S.lastHit > COMBO_GAP) { S.mult = 1; renderSigns(); $('fb').textContent = ''; }
-      if (S.hot && now - S.hotSince > HOT_EVERY) {
-        const was = S.hot; S.hot = pickHot(S.typed, S.hot); S.hotSince = now; renderSigns();
-        ticker(`Express answer was ${was} · ${BANK[was][1]}`);
-        const h = $('console').querySelector('.hot'); h.classList.remove('flip'); h.getBoundingClientRect(); h.classList.add('flip');
-      }
+      if (S.hot && now - S.hotSince > HOT_EVERY && S.remain > 0) return missExpress(now);
       $('hotbar').style.width = S.hot ? Math.max(0, 1 - (now - S.hotSince) / HOT_EVERY) * 100 + '%' : '0%';
       updateClock();
       if (S.remain <= 0) return endGame();
@@ -374,28 +519,63 @@
     const d = performance.now() - S.pausedAt; S.start += d; S.lastHit += d; S.hotSince += d; S.wind = null;
     S.phase = 'play'; show(null); AUD.music(S.remain <= 10000 ? 'urgent' : 'play'); $('cmd').focus(); loop();
   }
-  function endGame() {
+  // quitting mid-shift still ends on the teaching end screen
+  function quit() { if (S.phase === 'pause') { S.total = Math.max(0, S.pausedAt - S.start); S.quit = true; endGame(true); } else toTitle(); }
+  function endGame(quitting) {
     S.phase = 'over'; S.remain = 0; S.wind = null; $('big').classList.remove('bonus'); updateClock(); cancelAnimationFrame(raf);
     $('cmd').blur(); AUD.music('over'); AUD.bell();
-    $('big').textContent = 'EXIT 0'; ticker(`Shift over! ${S.list.length} carriages, ${S.score.toLocaleString()} points.`);
+    show(null); $('big').textContent = quitting ? '' : 'EXIT 0'; ticker(`Shift over! ${S.list.length} carriages, ${S.score.toLocaleString()} points.`);
     const b = best(), newBest = S.score > b.score;
     if (newBest) localStorage.setItem('exit0.best', S.score);
     if (S.list.length > b.cars) localStorage.setItem('exit0.bestCars', S.list.length);
-    setTimeout(() => { $('big').textContent = ''; results(newBest, b); }, 1400);
+    const run = S; setTimeout(() => { if (S !== run || S.phase !== 'over') return; $('big').textContent = ''; results(newBest, b); }, quitting ? 300 : 1400);
   }
+  // the end screen teaches, win or lose: what you can now do, every miss with the answer and where to read more, the next step
+  const li = (code, line, text) => `<li><code><i class="${line}"></i>${esc(code)}</code><span>${text}</span></li>`;
   function results(newBest, prev) {
     $('r-score').textContent = S.score.toLocaleString();
-    const nCleared = LINES.reduce((a, k) => a + S.cleared[k], 0);
-    $('r-kick').textContent = `Shift over · ${Math.round(S.total / 1000)} seconds` + (S.bonus ? ` (60 + ${Math.round(S.bonus / 1000)} earned)` : '');
-    $('r-sub').innerHTML = `${S.list.length} carriage${S.list.length === 1 ? '' : 's'} · ${nCleared} line${nCleared === 1 ? '' : 's'} cleared · ${S.expressHits} express${newBest && S.score ? '<span class="newbest">New best!</span>' : prev.score ? ` · best ${prev.score.toLocaleString()}` : ''}`;
+    const nCleared = LINES.reduce((a, k) => a + S.cleared[k], 0), linesDone = LINES.filter((k) => S.cleared[k]), win = linesDone.length === 4;
+    const NICE = { lin: 'Linux', con: 'Containers', ocp: 'OpenShift', ans: 'Ansible' };
+    const left = LINES.filter((k) => !S.cleared[k]).map((k) => NICE[k]);
+    $('r-kick').textContent = (win ? 'Full timetable! Every line cleared' : `${S.quit ? 'Shift ended early' : 'Shift over'} · ${linesDone.length} of 4 lines cleared`) + ` · ${Math.round(S.total / 1000)} seconds` + (S.bonus ? ` (60 + ${Math.round(S.bonus / 1000)} earned)` : '');
+    $('r-kick').classList.toggle('win', win);
+    $('r-sub').innerHTML = `${S.list.length} carriage${S.list.length === 1 ? '' : 's'} · ${nCleared} line${nCleared === 1 ? '' : 's'} cleared · ${S.expressHits} express${newBest && S.score ? '<span class="newbest">New best!</span>' : prev.score ? ` · best ${prev.score.toLocaleString()}` : ''}` +
+      (win ? '' : `<br><small>For the full timetable, clear ${left.length > 1 ? left.slice(0, -1).join(', ') + ' and ' + left[left.length - 1] : left[0]} too.</small>`);
     $('r-sets').innerHTML = LINES.map((k) => `<div class="${k}">${LINE_NAME[k]}<b>${S.counts[k]}</b><small>${S.cleared[k] ? '★'.repeat(Math.min(3, S.cleared[k])) + ' cleared' + (S.cleared[k] > 1 ? ' ×' + S.cleared[k] : '') : 'target ' + START_TGT[k]}</small></div>`).join('');
     const share = `$ exit 0 · ${S.score.toLocaleString()} pts · ${S.list.length} cars · ${Math.round(S.total / 1000)}s · 🟥${S.counts.lin} 🟩${S.counts.con} 🟦${S.counts.ocp} 🟨${S.counts.ans}`;
     $('r-share').textContent = share; $('b-copy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(share); $('b-copy').textContent = 'Copied'; };
     $('b-copy').textContent = 'Copy';
-    $('r-list').innerHTML = S.list.length ? S.list.map((e) => `<li><code><i class="${e.express ? 'exp' : e.line}"></i>${e.name}</code><span>${e.desc}</span></li>`).join('') : '<li><span class="none">No carriages this time. Try ls, cd, podman or oc to get rolling.</span></li>';
-    const lines = ['con', 'ocp', 'ans', 'lin'], picks = [];
-    for (const ln of lines) { const opts = POOL.filter((c) => BANK[c][0] === ln && !S.typed.has(c)); if (opts.length) picks.push(opts[Math.floor(Math.random() * opts.length)]); if (picks.length === 3) break; }
-    $('r-next').innerHTML = picks.map((c) => `<li><code><i class="${BANK[c][0]}"></i>${c}</code><span>${BANK[c][1]}</span></li>`).join('');
+    // You can now…
+    const named = [...S.typed], beyond = named.filter((n) => BANK[n][0] !== 'lin').length;
+    const formEx = S.list.find((e) => e.form);
+    $('r-can').innerHTML = [
+      named.length ? `Name ${named.length} command${named.length === 1 ? '' : 's'} for ${named.length === 1 ? 'its job' : 'their jobs'}${beyond ? `, ${beyond} of them for containers, OpenShift or Ansible` : ''}.`
+        : 'Name the four families of CLIs: Linux (systemctl), containers (podman), OpenShift (oc) and Ansible (ansible-playbook).',
+      formEx ? `Type the common form of ${S.forms} of them, like <code>${esc(showForm(formEx.form))}</code>.`
+        : 'Spot the common form of a command, like <code>podman run IMAGE</code> or <code>oc get pods</code> (each one is listed with your train).',
+      'Find help for any command: <code>man CMD</code>, <code>CMD --help</code>, <code>help CMD</code> for shell builtins, <code>ansible-doc MODULE</code> for Ansible modules.'
+    ].map((t) => `<li>${t}</li>`).join('');
+    // What you missed: each in a line, with the right answer, why, and where to read more
+    const miss = [];
+    S.missed.forEach((m) => {
+      const c = m.clue, a = c.a[0], answer = c.need ? `${a} ${showForm(c.need)}` : a;
+      const tag = m.second === 'solved' ? '<em class="ok">✓ got it on the second try</em>' : m.second === 'missed' ? '<em>missed twice: learn this one</em>' : '<em>the shift ended before its second try</em>';
+      miss.push(li(answer, BANK[a][0], `${tag} The job: ${esc(c.c)} <b>${esc(a)}:</b> ${esc(BANK[a][1])}. <small>Read: <code>${esc(helpFor(a))}</code></small>`));
+    });
+    S.shortMiss.forEach((w) => miss.push(li(primaryForm(w), BANK[w][0], `${esc(w)} on its own didn't count: names of one or two letters need their common form. <b>${esc(w)}:</b> ${esc(BANK[w][1])}. <small>Read: <code>${esc(helpFor(w))}</code></small>`)));
+    S.typos.forEach((t) => miss.push(li(t.meant, BANK[t.meant][0], `You typed <code>${esc(t.typed)}</code>. <b>${esc(t.meant)}:</b> ${esc(BANK[t.meant][1])}. <small>Read: <code>${esc(helpFor(t.meant))}</code></small>`)));
+    $('r-miss').innerHTML = miss.length ? miss.join('') : '<li><span class="none">Nothing missed this shift. The Express clues get harder (and pay more) the more you solve.</span></li>';
+    $('r-list').innerHTML = S.list.length ? S.list.map((e) => {
+      const f = e.form ? `<small>✓ you typed the form <code>${esc(showForm(e.form))}</code></small>` : `<small>common form: <code>${esc(primaryForm(e.name))}</code></small>`;
+      return li(e.name, e.express ? 'exp' : e.line, `${esc(e.desc)}. ${f}`);
+    }).join('') : '<li><span class="none">No carriages this time. Try pwd, podman, oc get pods or ansible-playbook to get rolling.</span></li>';
+    const picks = [];
+    for (const ln of ['con', 'ocp', 'ans', 'lin']) {
+      const opts = [...new Set(EXPRESS.map((e) => e.a[0]))].filter((c) => BANK[c][0] === ln && !S.typed.has(c) && !S.missed.some((m) => m.clue.a[0] === c));
+      if (opts.length) picks.push(opts[Math.floor(Math.random() * opts.length)]);
+      if (picks.length === 3) break;
+    }
+    $('r-next').innerHTML = picks.map((c) => li(primaryForm(c), BANK[c][0], `<b>${esc(c)}:</b> ${esc(BANK[c][1])}. <small>Read: <code>${esc(helpFor(c))}</code></small>`)).join('');
     S.phase = 'results'; S.resultsAt = performance.now(); show('ov-results'); $('b-again').focus();
   }
 
@@ -405,10 +585,12 @@
   $('b-again').addEventListener('click', startGame);
   $('b-home').addEventListener('click', toTitle);
   $('b-resume').addEventListener('click', resume);
-  $('b-quit').addEventListener('click', toTitle);
+  $('b-quit').addEventListener('click', quit);
+  $('b-why').addEventListener('click', closeWhy);
   $('stage').addEventListener('pointerdown', () => { if (S.phase === 'play' || S.phase === 'count') setTimeout(() => $('cmd').focus(), 0); });
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if (S.phase === 'play') pause(); else if (S.phase === 'pause') resume(); e.preventDefault(); return; }
+    if (e.key === 'Escape') { if (S.phase === 'play') pause(); else if (S.phase === 'pause') resume(); else if (S.phase === 'why') closeWhy(); e.preventDefault(); return; }
+    if (e.key === 'Enter' && S.phase === 'why') { if (document.activeElement !== $('b-why')) closeWhy(); e.preventDefault(); return; }
     if (e.key === 'Enter') {
       if (S.phase === 'title' && document.activeElement && document.activeElement.tagName !== 'BUTTON') { startGame(); e.preventDefault(); }
       else if (S.phase === 'results' && performance.now() - S.resultsAt > 900 && document.activeElement && document.activeElement.tagName !== 'BUTTON') { startGame(); e.preventDefault(); }
@@ -442,5 +624,8 @@
   const firstTouch = () => { AUD.unlock(); if (S.phase === 'title') AUD.music('title'); removeEventListener('pointerdown', firstTouch); removeEventListener('keydown', firstTouch); };
   addEventListener('pointerdown', firstTouch); addEventListener('keydown', firstTouch);
   toTitle();
-  window.__exit0 = { submit, state: () => S, start: startGame, end: endGame };
+  // test hooks: skip(ms) moves the round clock on, as if that much time had passed
+  window.__exit0 = { submit, state: () => S, start: startGame, end: endGame, closeWhy, render: () => { $('hot').dataset.c = '-'; renderSigns(); },
+    match: (raw) => { const p = parse(raw); return p && { name: p.name, form: matchForm(p) }; },
+    skip: (ms) => { S.start -= ms; S.hotSince -= ms; S.lastHit -= ms; } };
 })();
