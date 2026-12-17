@@ -26,12 +26,13 @@ function staticChecks() {
   require(path.resolve('commands.js'));
   const { BANK, FORMS, EXPRESS } = window;
   for (const n of Object.keys(BANK)) ok(FORMS[n] && FORMS[n].length, `static: ${n} has no common form`);
+  const reEsc = (t) => t.replace(/[\\^$.*+?()[\]{}|-]/g, '\\$&'); // escape every regex metacharacter, backslash included
   for (const e of EXPRESS) {
     for (const a of e.a) ok(BANK[a], `static: Express answer ${a} is not in the bank`);
     const lc = e.c.toLowerCase();
     const parts = [...new Set(e.a.flatMap((a) => [a, ...a.split('-')]))].filter((x) => x.length >= 3 && x !== 'ansible'); // the family name is fine, the tool's own name is not
-    for (const x of parts) ok(!new RegExp('(^|[^a-z])' + x.replace(/-/g, '\\-') + '([^a-z]|$)').test(lc) && !(x.length >= 4 && lc.includes(x)), `static: clue for ${e.a[0]} gives away "${x}": ${e.c}`);
-    for (const a of e.a) if (a.length <= 2) ok(!new RegExp('(^|[^a-z])' + a + '([^a-z]|$)').test(lc), `static: clue for ${a} names it`);
+    for (const x of parts) ok(!new RegExp('(^|[^a-z])' + reEsc(x) + '([^a-z]|$)').test(lc) && !(x.length >= 4 && lc.includes(x)), `static: clue for ${e.a[0]} gives away "${x}": ${e.c}`);
+    for (const a of e.a) if (a.length <= 2) ok(!new RegExp('(^|[^a-z])' + reEsc(a) + '([^a-z]|$)').test(lc), `static: clue for ${a} names it`);
     ok(e.c.length <= 100, `static: clue for ${e.a[0]} is longer than 100 characters`);
   }
   for (const t of [1, 2, 3, 4]) ok(EXPRESS.filter((e) => e.t === t).length >= 15, `static: Express tier ${t} needs 15+ clues`);
@@ -43,7 +44,8 @@ function staticChecks() {
   const facts = fs.readFileSync('docs/facts.md', 'utf8');
   ok(!/TODO|VERIFY/.test(facts), 'static: facts.md still has TODO / VERIFY');
   for (const n of Object.keys(BANK)) ok(facts.includes('`' + n + '`'), `static: facts.md has no row for ${n}`);
-  const strip = (t) => t.replace(/<[^>]+>/g, '').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+  // plain text for comparing the title card with the README (never rendered): strip tags until none are left, then any stray angle brackets
+  const strip = (t) => { let prev; do { prev = t; t = t.replace(/<[^<>]*>/g, ''); } while (t !== prev); return t.replace(/[<>`]/g, '').replace(/\s+/g, ' ').trim(); };
   const html = fs.readFileSync('index.html', 'utf8');
   const title = [...html.match(/<div class="learn" id="t-learn">([\s\S]*?)<\/div>/)[1].matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => strip(m[1]));
   const readme = fs.readFileSync('README.md', 'utf8').split('## What you\'ll learn')[1].split('\n## ')[0];
