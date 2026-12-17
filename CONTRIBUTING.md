@@ -11,7 +11,7 @@ Thanks for helping. Small pull requests are easiest to review: one idea per pull
 
 ## Build and test
 
-Open `index.html` in a browser to play from the source files. `node tools/build.mjs` writes both editions to `dist/`: `exit-0.html` (Red Hat edition, with the official logo) and `exit-0-open.html` (general edition, no logo). `npm ci && npm test` plays both in headless Chrome, and CI runs the same test plus the security scans on every pull request. Play both yourself too before sending a pull request.
+Open `index.html` in a browser to play from the source files. `node tools/build.mjs` writes both editions to `dist/`: `exit-0.html` (Red Hat edition, with the official logo) and `exit-0-open.html` (general edition, no logo). `npm ci && npm test` plays both in headless Chrome, and CI runs the same test plus the security scans on every pull request. Play both yourself too before sending a pull request. How it's made: [`docs/development.md`](docs/development.md).
 
 ## House rules
 
@@ -20,6 +20,10 @@ Open `index.html` in a browser to play from the source files. `node tools/build.
 - Original art, music and ideas only.
 - Keyboard, touch, light and dark modes, and Pause motion must keep working.
 - The official Red Hat logo and fonts are used unaltered.
+
+## Found a bug, or a description that's wrong?
+
+Open an issue with what you typed, what you expected and what happened, plus your browser and screen size. For a wrong description, link the doc page that says otherwise.
 
 ## Licence
 
