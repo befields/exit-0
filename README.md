@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://befields.github.io/arcade-remix/#play=exit-0"><img src="docs/screenshots/departures.webp" alt="$ exit 0 mid-round: the Command Departures board lists dnf, skopeo, helm and other commands, a ×4 combo, the station clock and a train of coloured carriages below" width="800"></a>
+<a href="https://befields.github.io/arcade-remix/#play=exit-0"><img src="docs/screenshots/departures.webp" alt="$ exit 0 mid-round: the Command Departures board lists ansible-navigator, oc, podman, systemctl and other commands, most marked FORM for their common form, a ×4 combo, an Express clue describing a job, the station clock and a train of coloured carriages below" width="800"></a>
 
 # $ exit 0
 
@@ -63,8 +63,8 @@ Plays on laptops and desktops first; tablets and phones work too, in either orie
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/light-mode.webp" alt="The day look: ten carriages on the train and the board announcing that the Linux line is cleared for +10 seconds"></td>
-    <td><img src="docs/screenshots/results.webp" alt="The results card: 3,700 points, the four lines, a share line, the train with what each command does and three commands worth knowing next"></td>
+    <td><img src="docs/screenshots/light-mode.webp" alt="The day look: ten carriages on the train and a +10 seconds flash as the OpenShift line is cleared"></td>
+    <td><img src="docs/screenshots/results.webp" alt="The end screen: the score and the four lines, You can now lines, what you missed with the right answer and where to read more, and the train with each command's common form"></td>
   </tr>
 </table>
 
