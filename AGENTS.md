@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents (and the people using them) working on **$ exit 0**: a 60-second command rush: type real commands to build the longest train. One offline HTML file.
+Instructions for AI coding agents (and the people using them) working on **$ exit 0**: a typing game about which command does which job: study a train of commands, name each one's job, then race the 60-second rush, in one offline HTML file.
 
 Read `CONTRIBUTING.md` too; everything there applies. If the two ever disagree, the stricter rule wins.
 
@@ -8,16 +8,18 @@ Read `CONTRIBUTING.md` too; everything there applies. If the two ever disagree, 
 
 - Source: `index.html`, `game.js`, `game.css`, `commands.js`, `audio.js`, `brand/`, `fonts/`.
 - `dist/exit-0.html` and `dist/exit-0-open.html` are built by `node tools/build.mjs`. Rebuild them and commit them with your change; never edit them by hand.
+- Every command description, common form and Express answer has its source in `docs/facts.md`. The README's "What you'll learn" must list the title card's three lines (`tests/learning.cjs` checks it). How it's made and CI are in `docs/development.md`.
 
 ```bash
 npm ci
 node tools/build.mjs   # both editions into dist/
-npm test               # plays both editions in headless Chrome
+npm test               # plays both editions in headless Chrome: smoke test, then the learning tests
+npm run test:learning  # the learning tests alone
 ```
 
 Node.js 22 or later. The browser tests use Google Chrome; set `CHROME_PATH` if it is not at `/usr/bin/google-chrome`. The tests are heavy, so run one group at a time on a small machine.
 
-**Editions.** Both editions must keep working. The Red Hat edition shows the official logos; the general edition shows none.
+**Editions.** Both editions must keep working. The Red Hat edition shows the official logos; the general edition shows none. Both use the Red Hat fonts.
 
 **House rules.** See "House rules" in `CONTRIBUTING.md`: one offline file, no network calls, tracking or external scripts; keyboard, touch, light and dark modes and reduced motion keep working.
 
