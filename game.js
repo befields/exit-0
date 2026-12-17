@@ -3,12 +3,38 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const root = document.documentElement;
-  const AUD = window.ExitAudio, BANK = window.BANK, POOL = window.EXPRESS_POOL;
-  const ROUND = 60000, CAP = 120000, BONUS = 10000, COMBO_GAP = 5000, HOT_EVERY = 15000, NROWS = 7;
+  const AUD = window.ExitAudio, BANK = window.BANK, EXPRESS = window.EXPRESS, FORMS = window.FORMS, ALIAS = window.ALIAS, PLUGIN = window.PLUGIN;
+  const ADMIN = new Set(window.ADMIN), BUILTINS = new Set(window.BUILTINS), HELP_FLAG = new Set(window.HELP_FLAG);
+  const ROUND = 60000, CAP = 120000, BONUS = 10000, COMBO_GAP = 5000, HOT_EVERY = 20000, NROWS = 7, WHY_GUARD = 1200;
+  // Points: everyday Linux tools 50, RHEL admin tools 100, container / OpenShift / Ansible CLIs 150; the common form adds 100.
+  const FORM_BONUS = 100;
+  const baseOf = (n) => BANK[n][0] !== 'lin' ? 150 : ADMIN.has(n) ? 100 : 50;
+  // The commands the title card shows as examples: their forms are on screen, so they earn no form bonus.
+  const TITLE_SHOWN = ['pwd', 'podman', 'ansible-playbook', 'ls', 'oc', 'systemctl'];
   const START_TGT = { lin: 5, con: 2, ocp: 2, ans: 2 }, STEP = { lin: 5, con: 2, ocp: 2, ans: 2 };
   const LINES = ['lin', 'con', 'ocp', 'ans'];
   const LINE_NAME = { lin: 'LINUX', con: 'CONTAINERS', ocp: 'OPENSHIFT', ans: 'ANSIBLE' };
   const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-';
+  const HINT = '<b>Enter</b> send &nbsp; <b>Esc</b> pause';
+  // Learn mode: each train shows its commands and what they do, then leaves; you rebuild it by naming the command for each job.
+  const TRAINS = [
+    { name: 'Linux basics', cmds: ['ls', 'cd', 'pwd', 'cp', 'mv', 'mkdir', 'rm'] },
+    { name: 'Reading files', cmds: ['cat', 'less', 'grep', 'find', 'tail', 'chmod', 'chown'] },
+    { name: 'Running a host', cmds: ['systemctl', 'journalctl', 'dnf', 'ps', 'kill', 'df', 'ssh'] },
+    { name: 'More Linux', cmds: ['tar', 'curl', 'git', 'useradd', 'passwd', 'hostnamectl', 'ip'] },
+    { name: 'Containers and OpenShift', cmds: ['podman', 'skopeo', 'buildah', 'toolbox', 'oc', 'kubectl', 'helm'] },
+    { name: 'Ansible', cmds: ['ansible', 'ansible-playbook', 'ansible-vault', 'ansible-galaxy', 'ansible-doc', 'ansible-lint', 'ansible-navigator'] },
+    { name: 'RHEL admin', cmds: ['firewall-cmd', 'nmcli', 'subscription-manager', 'semanage', 'restorecon', 'sos', 'timedatectl'] },
+    { name: 'Deep cuts', cmds: ['roxctl', 'oc-mirror', 'leapp', 'opm', 'kn', 'crictl', 'insights-client'] }
+  ];
+  // after trains 2, 4 and 6 a connecting train reviews earlier commands, with no study time (spaced review)
+  const SEQ = [];
+  TRAINS.forEach((t, i) => { SEQ.push(t); if (i === 1 || i === 3 || i === 5) SEQ.push({ name: 'Connecting train', review: true, cmds: [] }); });
+  const REVIEW_N = 5;
+  const trainNo = (k) => SEQ.slice(0, k + 1).filter((t) => !t.review).length;
+  const STUDY_MS = 45000, LEARN_PTS = [100, 50, 25], LEARN_WRONG = 25; // first try, after one wrong pick, second try
+  // the sentence a learn train shows for a command and then asks about: its Express job if it has one, else its one-liner
+  const jobOf = (n) => { const e = EXPRESS.find((x) => !x.need && x.a[0] === n); const d = BANK[n][1]; return e ? e.c : d[0].toUpperCase() + d.slice(1) + '.'; };
 
   // ---------- settings ----------
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -18,15 +44,74 @@
 
   // ---------- state ----------
   let S = fresh();
-  function fresh() {
-    return { phase: 'title', start: 0, remain: ROUND, score: 0, mult: 1, lastHit: 0, typed: new Set(), list: [],
+  function fresh(mode) {
+    return { mode: mode || 'expert', train: 0, set: [], queue: [], done: new Map(), cars: new Map(), hist: new Map(), wrong: 0, firstTry: 0, asked: 0, trainsDone: 0, phase: 'title', start: 0, remain: ROUND, score: 0, mult: 1, lastHit: 0, typed: new Set(), list: [],
       counts: { lin: 0, con: 0, ocp: 0, ans: 0 }, hot: pickHot(new Set(), null), hotSince: 0, lastSec: 60, expressHits: 0,
-      total: ROUND, tgt: { ...START_TGT }, cleared: { lin: 0, con: 0, ocp: 0, ans: 0 }, bonus: 0, wind: null };
+      total: ROUND, tgt: { ...START_TGT }, cleared: { lin: 0, con: 0, ocp: 0, ans: 0 }, bonus: 0, wind: null,
+      // learning state: forms used, what was shown (no form bonus then), misses to bring back, misses for the end screen
+      forms: 0, prompted: new Set(TITLE_SHOWN), used: new Set(), redo: [], sinceMiss: 9, hotRedo: false, reserved: new Map(),
+      tierHits: 0, missed: [], shortMiss: [], typos: [], formDone: new Set() };
   }
-  function pickHot(typed, cur) {
-    const opts = POOL.filter((c) => !typed.has(c) && c !== cur);
+  function pickHot(typed, cur) { return pickClue({ typed, used: new Set(), tierHits: 0, formDone: new Set() }, cur); }
+  function tierNow(st) { return Math.min(4, 1 + Math.floor(st.tierHits / 2)); } // 0-1 solves: tier 1, 2-3: 2, 4-5: 3, 6+: deep cuts
+  function pickClue(st, cur) {
+    const ok = (e) => e !== cur && !st.used.has(e) && (e.t === 3 ? !st.formDone.has(e) : !e.a.some((a) => st.typed.has(a)));
+    let opts = EXPRESS.filter((e) => e.t === tierNow(st) && ok(e));
+    if (!opts.length) opts = EXPRESS.filter((e) => e.t <= tierNow(st) && ok(e)); // never a deep cut early
+    if (!opts.length) opts = EXPRESS.filter(ok);
     return opts.length ? opts[Math.floor(Math.random() * opts.length)] : null;
   }
+
+  // ---------- commands, forms and help ----------
+  const showForm = (f) => f.replace(/\|[^\s]+/g, '').replace(/[{}]/g, '');
+  const primaryForm = (n) => showForm(FORMS[n][0]);
+  const helpFor = (n) => n === 'oc-mirror' ? 'oc mirror --help' : BUILTINS.has(n) ? `help ${n}` : HELP_FLAG.has(n) ? `${n} --help` : `man ${n}`;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // what was typed: the command (after sudo, aliases and oc plugins) and its words
+  function parse(raw) {
+    let t = raw.trim().replace(/^\$\s*/, '').split(/\s+/).filter(Boolean);
+    if (!t.length) return null;
+    t[0] = t[0].toLowerCase();
+    if (t[0] === 'sudo' && t.length > 1 && (BANK[t[1].toLowerCase()] || ALIAS[t[1].toLowerCase()])) { t = t.slice(1); t[0] = t[0].toLowerCase(); }
+    let name = ALIAS[t[0]] || t[0];
+    if (t.length > 1 && PLUGIN[t[0] + ' ' + t[1]]) name = PLUGIN[t[0] + ' ' + t[1]];
+    return { name, tokens: t, args: t.slice(1) };
+  }
+  // a template word is a literal (must be typed) unless it holds a capital, a quote, a slash, a $ or {braces}
+  function literals(tmpl, name) {
+    const w = tmpl.split(/\s+/), lits = [];
+    if (w[0] !== name) lits.push({ first: w[0] });
+    for (const tok of w.slice(1)) {
+      if (/^--/.test(tok)) lits.push({ alts: tok.split('|').map((a) => a.split('=')[0]) });
+      else if (/^-/.test(tok)) lits.push({ alts: tok.split('|') });
+      else if (/^[a-z0-9+_][a-z0-9.+_:|-]*$/.test(tok)) lits.push({ alts: tok.split('|') });
+    }
+    return lits;
+  }
+  function matchTpl(p, tmpl) {
+    const lits = literals(tmpl, p.name);
+    if (!lits.length) return false;
+    const args = p.tokens.slice(1), words = args.filter((a) => !a.startsWith('-'));
+    const letters = new Set();
+    args.forEach((a) => { const m = /^-([a-zA-Z]+)/.exec(a); if (m && !a.startsWith('--')) [...m[1]].forEach((c) => letters.add(c)); });
+    if (p.name === 'tar' && args[0] && /^[a-zA-Z]+$/.test(args[0])) [...args[0]].forEach((c) => letters.add(c)); // old style: tar xzf
+    let wi = 0;
+    for (const l of lits) {
+      if (l.first) { if (p.tokens[0] !== l.first) return false; continue; }
+      const one = (a) => {
+        if (a.startsWith('--')) return args.some((x) => x === a || x.startsWith(a + '='));
+        if (a.startsWith('-')) return args.includes(a) || (/^-[a-zA-Z]+$/.test(a) && [...a.slice(1)].every((c) => letters.has(c)));
+        return null; // a word: checked in order below
+      };
+      if (l.alts[0].startsWith('-')) { if (!l.alts.some(one)) return false; continue; }
+      let found = -1;
+      for (let i = wi; i < words.length && found < 0; i++) if (l.alts.includes(words[i])) found = i;
+      if (found < 0) return false;
+      wi = found + 1;
+    }
+    return true;
+  }
+  const matchForm = (p) => (FORMS[p.name] || []).find((f) => matchTpl(p, f)) || null;
   const best = () => ({ score: +localStorage.getItem('exit0.best') || 0, cars: +localStorage.getItem('exit0.bestCars') || 0 });
 
   // ---------- flaps ----------
@@ -88,11 +173,38 @@
   function rowHTML(e, i) {
     const cls = i > 2 ? 'old' : '';
     if (!e) return `<div class="row empty ${cls}" style="grid-template-columns:${L.P.cols}"><span class="flaps at">${flap('', 4)}</span><span class="flaps cmd">${flap('', L.P.cmdN, L.port ? 'sm' : '')}</span><span></span><span></span>${L.port ? '' : '<span></span>'}</div>`;
-    const set = e.express ? 'exp' : e.line, label = e.express ? 'EXPRESS ×2' : LINE_NAME[e.line];
+    const set = e.express ? 'exp' : e.line, label = e.express ? `EXPRESS ×${e.xm}` : LINE_NAME[e.line];
     return `<div class="row ${cls}" style="grid-template-columns:${L.P.cols}"><span class="flaps at">${flap(e.at, 4)}</span><span class="flaps cmd">${flap(i === 0 && e.fresh ? '' : e.name, L.P.cmdN, L.port ? 'sm' : '')}</span>` +
-      `<span class="set ${set}">${label}</span><span class="pts">+${e.pts}</span>${L.port ? '' : `<span class="status ${e.express ? 'gold' : ''}">${e.express ? '★ EXPRESS' : '✔ EXIT 0'}</span>`}</div>`;
+      `<span class="set ${set}">${label}</span><span class="pts">+${e.pts}</span>${L.port ? '' : `<span class="status ${e.express ? 'gold' : ''}">${e.express ? '★ EXPRESS' : e.form ? '✔ FORM' : '✔ EXIT 0'}</span>`}</div>`;
+  }
+  function learnRowHTML(n) {
+    const d = S.done.get(n), line = BANK[n][0], car = S.cars.get(n) || 'wait';
+    const st = d ? '✔ DEPARTED' : car === 'side' ? 'ON SIDING' : car === 'lost' ? '✗ MISSED' : 'BOARDING';
+    return `<div class="row ${d ? 'boarded' : ''} ${car === 'side' || car === 'lost' ? 'siding' : ''}" style="grid-template-columns:${L.P.cols}"><span class="flaps at">${flap(d ? '✓' : '', 4)}</span><span class="flaps cmd">${flap(n, L.P.cmdN, L.port ? 'sm' : '')}</span>` +
+      `<span class="set ${line}">${LINE_NAME[line]}</span><span class="pts">${d ? '+' + d : ''}</span>${L.port ? '' : `<span class="status ${d ? '' : 'gold'}">${st}</span>`}</div>`;
+  }
+  // the parked train at the bottom: names stay, sentences are blanked; answered carriages leave, misses wait on the siding
+  const nameHTML = (n) => esc(n).replace(/-/g, '-<wbr>');
+  const chipHTML = (n, cls = '') => `<div class="chip ${cls}" data-n="${esc(n)}" data-l="${BANK[n][0]}"><b>${nameHTML(n)}</b><span class="sent"></span></div>`; // the sentence comes back only as the carriage departs
+  function renderStrip(enter) {
+    const main = S.set.filter((n) => (S.cars.get(n) || 'wait') === 'wait'), side = S.set.filter((n) => S.cars.get(n) === 'side');
+    $('lt-main').innerHTML = main.map((n) => chipHTML(n, enter === n ? 'couple' : '')).join('') + '<div class="chip loco"><b>$ exit 0</b></div>';
+    $('lt-siding').innerHTML = side.map((n) => chipHTML(n, enter === n ? 'arrive' : '')).join('');
+    $('lt-side').classList.toggle('hidden', !side.length);
+  }
+  function chipEl(n) { return $('ltrain').querySelector(`.chip[data-n="${CSS.escape(n)}"]`); }
+  function animateChip(n, cls, ms, then) {
+    const el = chipEl(n);
+    if (!el || !motion()) { if (then) then(); return; }
+    el.classList.add(cls); setTimeout(() => { if (then) then(); }, ms);
   }
   function renderRows(animateTop) {
+    if (S.mode === 'learn') {
+      const rows = (S.phase === 'study' ? [] : S.set).map(learnRowHTML);
+      while (rows.length < NROWS) rows.push(rowHTML(null, rows.length));
+      $('rows').innerHTML = rows.join('');
+      return;
+    }
     const rows = [];
     for (let i = 0; i < NROWS; i++) rows.push(rowHTML(S.list[S.list.length - 1 - i], i));
     $('rows').innerHTML = rows.join('');
@@ -114,18 +226,23 @@
     $('mult').textContent = '×' + S.mult; $('lamp').classList.toggle('on', S.mult > 1);
     renderClue();
   }
-  // the express shows what a command does, never its name
-  function clueText(c) {
-    if (!c) return 'Every express is on your train!';
-    const esc = c.replace(/[-]/g, '\\-');
-    return BANK[c][1].replace(new RegExp('(^|[^a-z-])' + esc + '(?![a-z-])', 'gi'), '$1____');
-  }
+  // the express describes a job, never the tool's name; tier 1 and second tries show the answer's length
+  // halfway through its time, every clue shows the answer's first letter
+  const halfway = () => !!(S.hot && S.phase === 'play' && performance.now() - S.hotSince > HOT_EVERY / 2);
+  const clueKey = () => S.hot ? S.hot.c + (S.hotRedo ? '#2' : '') + (halfway() ? '#h' : '') : '';
   function renderClue() {
-    if ($('hot').dataset.c === (S.hot || '')) return;
-    $('hot').dataset.c = S.hot || '';
-    $('hot').textContent = clueText(S.hot);
-    $('hotlen').textContent = S.hot ? S.hot.replace(/[^-]/g, '_') : '';
-    $('hotlen').setAttribute('aria-label', S.hot ? S.hot.length + ' characters' : '');
+    if ($('hot').dataset.c === clueKey()) return;
+    $('hot').dataset.c = clueKey();
+    const c = S.hot, half = halfway();
+    $('hot').textContent = c ? c.c : 'Every express is on your train!';
+    if (S.mode === 'learn') $('hotlbl').textContent = !c ? 'TRAIN COMPLETE' : S.hotRedo ? 'SECOND TRY' : `WHICH COMMAND? ${Math.min(S.asked, S.set.length)} OF ${S.set.length}`;
+    else $('hotlbl').textContent = !c ? 'NEXT EXPRESS' : S.hotRedo ? 'SECOND TRY ×1' : c.t === 4 ? 'DEEP CUT ×5' : `NEXT EXPRESS ×${c.t + 1}`;
+    $('hotjob').textContent = !c ? '' : S.mode === 'learn' ? 'Type the command on the train that does this:' : c.need ? 'Type the tool and its common form for this job:' : 'Type the tool for this job:';
+    const showLen = c && (c.t === 1 || S.hotRedo) && S.mode !== 'learn', a = c ? c.a[0] : '';
+    const word = showLen ? (half ? a[0] : '') + a.slice(half ? 1 : 0).replace(/[^-]/g, '_') : half ? a[0] + '…' : '';
+    $('hotlen').textContent = !c ? '' : word + (c.need ? (word ? ' + FORM' : 'NAME + FORM') : '');
+    $('hotlen').setAttribute('aria-label', !c ? '' : [showLen ? a.length + ' characters' : '', half ? 'starts with ' + a[0] : '', c.need ? 'name and common form' : ''].filter(Boolean).join(', '));
+    $('console').querySelector('.hot').classList.toggle('redo', !!(c && S.hotRedo));
   }
 
   // ---------- ticker ----------
@@ -156,9 +273,10 @@
     $('clock').innerHTML = s;
   }
   function updateClock() {
-    let left = Math.max(0, S.remain);
+    const learn = S.mode === 'learn' && (S.phase === 'play' || S.phase === 'why'), span = learn ? HOT_EVERY : ROUND;
+    let left = learn ? Math.max(0, HOT_EVERY - ((S.phase === 'why' ? S.pausedAt : performance.now()) - S.hotSince)) : Math.max(0, S.remain);
     if (S.wind) { const k = (performance.now() - S.wind.t) / 700; if (k >= 1) S.wind = null; else left = Math.max(0, left - S.wind.amt * (1 - k) * (1 - k)); }
-    const used = Math.max(0, Math.min(1, (ROUND - left) / ROUND)), a = used * Math.PI * 2;
+    const used = Math.max(0, Math.min(1, (span - left) / span)), a = used * Math.PI * 2;
     $('ch').setAttribute('transform', `rotate(${(used * 360).toFixed(2)})`);
     if (used <= 0) $('cw').setAttribute('d', '');
     else {
@@ -167,7 +285,7 @@
     }
     const sec = Math.ceil(left / 1000);
     $('cd').textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
-    $('cd').setAttribute('fill', sec <= 10 && S.phase === 'play' ? '#ee0000' : '#151515');
+    $('cd').setAttribute('fill', sec <= (learn ? 5 : 10) && S.phase === 'play' ? '#ee0000' : '#151515');
   }
 
   // ---------- hall ----------
@@ -269,31 +387,154 @@
     c.classList.add(cls); if (cls === 'no' && motion()) c.classList.add('shake');
     clearTimeout(flash.t); flash.t = setTimeout(() => c.classList.remove('ok', 'no', 'shake'), 420);
   }
+  // a mistake: the why line stays under the command field (and on the board) until the next command scores
+  function mistake(text) {
+    AUD.miss(); flash('no'); ticker(text, true);
+    const h = $('hint'); h.textContent = '✗ ' + text; h.classList.add('why');
+    $('fb').textContent = '';
+  }
+  function clearWhyLine() { const h = $('hint'); if (h.classList.contains('why')) { h.classList.remove('why'); h.innerHTML = HINT; } }
   function submit(raw) {
-    let w = raw.trim().toLowerCase().replace(/^\$\s*/, '').split(/\s+/)[0] || '';
-    if (!w) return;
-    if (S.phase !== 'play') return;
-    const now = performance.now();
-    if (S.typed.has(w)) { AUD.dup(); flash('no'); ticker(`${w} is already on your train. Try another!`, true); $('fb').textContent = ''; return; }
-    const hit = BANK[w];
+    const p = parse(raw);
+    if (!p || S.phase !== 'play') return;
+    const now = performance.now(), w = p.name, hit = BANK[w], c = S.hot;
+    if (S.mode === 'learn') return learnSubmit(w, now);
+    // the Express: the right tool for the job (and its form, at tier 3)
+    if (c && hit && c.a.includes(w) && (!c.need || matchTpl(p, w + ' ' + c.need))) return expressHit(p, now);
     if (!hit) {
-      const sg = suggest(w); AUD.miss(); flash('no');
+      const sg = suggest(w);
+      if (sg && S.typos.length < 6) S.typos.push({ typed: w, meant: sg });
       S.mult = 1; renderSigns();
-      ticker(sg ? `${w}: not a command we know. Did you mean ${sg}?` : `${w}: not a command we know (yet)`, true);
-      $('fb').textContent = ''; return;
+      return mistake(sg ? `${w}: not a command we know. Did you mean ${sg}?` : `${w}: not a command we know (yet)`);
     }
+    if (S.reserved.has(w)) return mistake(`Save ${w} for its second try: its Express clue comes back soon.`);
+    if (S.typed.has(w)) { AUD.dup(); flash('no'); ticker(`${w} is already on your train. Try another!`, true); $('fb').textContent = ''; return; }
+    if (w.length <= 2 && !p.args.length) {
+      S.prompted.add(w); if (!S.shortMiss.includes(w)) S.shortMiss.push(w);
+      return mistake(`${w} on its own doesn't count: short names need their common form, like ${primaryForm(w)}`);
+    }
+    const form = matchForm(p), bonus = form && !S.prompted.has(w) && literals(form, w).length ? FORM_BONUS : 0;
     S.mult = S.lastHit && now - S.lastHit < COMBO_GAP ? Math.min(4, S.mult + 1) : 1;
     S.lastHit = now;
-    const express = w === S.hot, pts = 100 * S.mult * (express ? 2 : 1);
-    S.score += pts; S.typed.add(w); S.counts[hit[0]]++;
-    const elapsed = Math.floor((now - S.start) / 1000);
-    S.list.push({ name: w, line: hit[0], desc: hit[1], pts, express, at: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`, fresh: true });
-    if (express) { S.expressHits++; S.hot = pickHot(S.typed, S.hot); S.hotSince = now; AUD.express(); } else AUD.hit(S.mult);
-    flash('ok'); renderRows(true); renderSigns(); drawTrain(true);
+    const pts = (baseOf(w) + bonus) * S.mult;
+    if (form) S.forms++;
+    addCar(w, pts, { form, formShown: !!form && !bonus }, now);
+    AUD.hit(S.mult);
+    let msg = `${w} · ${hit[1]}`;
+    msg += form ? ` · ✓ form ${showForm(form)}${bonus ? ' +' + FORM_BONUS : ' (shown on screen, no bonus)'}` : ` · common form: ${primaryForm(w)}`;
+    S.prompted.add(w);
+    afterHit(w, pts, false, msg, now);
+  }
+  // learn mode: the answer is one of the commands on the board; a wrong pick costs points, two wrong picks miss the question
+  function learnSubmit(w, now) {
+    const c = S.hot; if (!c) return;
+    if (w === c.a[0]) {
+      const pts = c.redo ? LEARN_PTS[2] : LEARN_PTS[S.wrong ? 1 : 0];
+      if (!c.redo && !S.wrong) S.firstTry++;
+      const m = S.missed.find((x) => x.clue === (c.orig || c)); if (m) m.second = 'solved';
+      S.done.set(w, pts); S.cars.set(w, 'gone'); S.mult = 1;
+      if (!S.hist.has(w) || !c.redo && !S.wrong) S.hist.set(w, !c.redo && !S.wrong);
+      { const el = chipEl(w); if (el) el.querySelector('.sent').textContent = jobOf(w); }
+      animateChip(w, 'leaving', 900, () => { if (S.mode === 'learn') renderStrip(); });
+      addCar(w, pts, { learn: true }, now); AUD.hit(1);
+      afterHit(w, pts, false, `${w} · ${BANK[w][1]} · common form: ${primaryForm(w)}`, now);
+      return nextClue(now);
+    }
+    if (!S.set.includes(w)) {
+      const sg = S.set.map((k) => [lev(w, k), k]).sort((a, b) => a[0] - b[0])[0];
+      return mistake(sg[0] <= 2 ? `${w}: not on this train. Did you mean ${sg[1]}?` : `${w} is not on this train. Pick one of the commands on the board.`);
+    }
+    if (S.done.has(w)) return mistake(`${w} is already on board: ${BANK[w][1]}. This job needs another one.`);
+    S.wrong++; S.score = Math.max(0, S.score - LEARN_WRONG); renderSigns(); // guessing down the train costs points
+    animateChip(w, 'shunt', 500, () => { const el = chipEl(w); if (el) el.classList.remove('shunt'); });
+    if (S.wrong >= 2) { mistake(`${w} ${BANK[w][1]}. Not this one either.`); return missExpress(now); }
+    mistake(`${w} ${BANK[w][1]}. Not this one: −${LEARN_WRONG} points, try again.`);
+  }
+  function addCar(w, pts, extra, now) {
+    const hit = BANK[w], elapsed = Math.floor((now - S.start) / 1000), fresh = !S.typed.has(w);
+    S.score += pts;
+    if (fresh) { S.typed.add(w); S.counts[hit[0]]++; }
+    S.list.push(Object.assign({ name: w, line: hit[0], desc: hit[1], pts, express: false, counts: fresh,
+      at: `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`, fresh: true }, extra));
+  }
+  function afterHit(w, pts, express, msg, now) {
+    clearWhyLine(); flash('ok'); renderRows(true); renderSigns(); drawTrain(true);
     popText(`+${pts}`, express || S.mult > 1);
     $('fb').textContent = S.mult > 1 ? `×${S.mult}` : '';
-    ticker(`${w} · ${hit[1]}`);
-    if (S.counts[hit[0]] >= S.tgt[hit[0]]) clearLine(hit[0], now);
+    ticker(msg);
+    const k = BANK[w][0];
+    if (S.mode !== 'learn' && S.list[S.list.length - 1].counts && S.counts[k] >= S.tgt[k]) clearLine(k, now); // line targets are the Expert rush's
+  }
+  function expressHit(p, now) {
+    const c = S.hot, w = p.name, redo = S.hotRedo, before = tierNow(S);
+    S.mult = S.lastHit && now - S.lastHit < COMBO_GAP ? Math.min(4, S.mult + 1) : 1;
+    S.lastHit = now;
+    const form = matchForm(p), xm = redo ? 1 : c.t + 1;
+    const bonus = form && !redo && !S.prompted.has(w) && !c.need && literals(form, w).length ? FORM_BONUS : 0;
+    const pts = (baseOf(w) * xm + bonus) * S.mult;
+    if (form) S.forms++;
+    c.a.forEach((a) => S.reserved.delete(a));
+    if (c.t === 3) S.formDone.add(c);
+    const miss = S.missed.find((m) => m.clue === c); if (miss) miss.second = 'solved';
+    if (!redo) S.tierHits++;
+    S.expressHits++;
+    addCar(w, pts, { express: true, xm, form }, now);
+    S.prompted.add(w);
+    AUD.express();
+    let msg = `★ Express${redo ? ' second try' : ''}! ${c.need ? w + ' ' + showForm(c.need) : w} · ${BANK[w][1]}`;
+    if (tierNow(S) > before) msg += [, , ' · Express tier 2: Red Hat tools, no length hint, ×3', ' · Express tier 3: name the tool AND its common form, ×4', ' · Deep cuts: specialist tools, ×5'][tierNow(S)];
+    nextClue(now);
+    afterHit(w, pts, true, msg, now);
+  }
+  function nextClue(now) {
+    if (S.mode === 'learn') {
+      S.hotRedo = false; S.wrong = 0;
+      S.hot = S.queue.shift() || null;
+      if (S.hot) { S.hotRedo = !!S.hot.redo; if (!S.hot.redo) S.asked++; else { S.cars.set(S.hot.a[0], 'wait'); renderStrip(S.hot.a[0]); renderRows(false); } S.hotSince = now; renderSigns(); const h = $('console').querySelector('.hot'); h.classList.remove('flip'); h.getBoundingClientRect(); h.classList.add('flip'); }
+      else { renderSigns(); setTimeout(() => { if (S.hot || S.phase !== 'play') return; $('ltrain').classList.add('done'); AUD.whistle(); }, motion() ? 950 : 0); setTimeout(() => { if (S.mode === 'learn' && S.phase === 'play' && !S.hot) station(); }, motion() ? 2000 : 900); }
+      return;
+    }
+    S.hotRedo = false;
+    if (S.redo.length && (S.sinceMiss >= 1 || S.remain < HOT_EVERY * 1.5)) { S.hot = S.redo.shift(); S.hotRedo = true; }
+    else { S.hot = pickClue(S, S.hot); if (S.hot) S.used.add(S.hot); S.sinceMiss++; }
+    S.hotSince = now; renderSigns();
+    const h = $('console').querySelector('.hot'); h.classList.remove('flip'); h.getBoundingClientRect(); h.classList.add('flip');
+  }
+  // a missed Express clue: play stops on a card that says what the answer was and why, until the player moves on
+  function missExpress(now) {
+    const c = S.hot, redo = S.hotRedo, ans = c.a[0];
+    let m = S.missed.find((x) => x.clue === (c.orig || c));
+    if (!m) { m = { clue: c, second: 'pending' }; S.missed.push(m); }
+    if (redo) m.second = 'missed';
+    else if (S.mode === 'learn') S.queue.push(Object.assign({}, c, { redo: true, orig: c }));
+    if (S.mode === 'learn') {
+      const n = c.a[0]; S.cars.set(n, redo ? 'lost' : 'side'); S.hist.set(n, false);
+      animateChip(n, redo ? 'lost' : 'toside', 450, () => { if (S.mode === 'learn') { renderStrip(redo ? null : n); renderRows(false); } });
+    }
+    else {
+      S.redo.push(c); S.sinceMiss = 0;
+      if (!c.need) c.a.forEach((a) => S.reserved.set(a, c)); // name clues: the answer is saved for its second try
+    }
+    c.a.forEach((a) => S.prompted.add(a));
+    S.phase = 'why'; S.pausedAt = now; S.whyAt = now; cancelAnimationFrame(raf); AUD.miss();
+    $('w-kick').textContent = redo ? 'Second try missed' : S.mode === 'learn' ? 'Missed' : 'Express missed';
+    $('w-clue').textContent = c.c;
+    $('w-ans').textContent = c.need ? `${ans} ${showForm(c.need)}` : ans;
+    $('w-desc').textContent = `${ans}: ${BANK[ans][1]}.` + (c.a.length > 1 ? ` (${c.a.slice(1).join(' or ')} works too.)` : '');
+    $('w-form').textContent = primaryForm(ans);
+    $('w-help').textContent = helpFor(ans);
+    $('w-next').textContent = redo ? 'It is on your end-of-shift list to learn.' : S.mode === 'learn' ? 'It comes back at the end of this train for a second try. Remember the answer!' : 'This clue comes back later in this shift for a second try. Remember the answer!';
+    $('b-why').innerHTML = (S.mode === 'learn' ? 'Next question' : 'Back to the rush') + ' <kbd>Enter</kbd>';
+    const b = $('b-why'); b.disabled = true; setTimeout(() => { b.disabled = false; if (S.phase === 'why') b.focus(); }, WHY_GUARD);
+    $('cmd').value = ''; $('cmd').blur(); show('ov-why');
+    $('live').textContent = `Express missed. The job: ${c.c} The answer: ${$('w-ans').textContent}. ${$('w-desc').textContent}`;
+  }
+  function closeWhy() {
+    if (S.phase !== 'why' || performance.now() - S.whyAt < WHY_GUARD) return;
+    const now = performance.now(), d = now - S.pausedAt;
+    S.start += d; S.lastHit += d; S.wind = null;
+    S.remain = S.total - (now - S.start);
+    S.phase = 'play'; show(null); nextClue(now); $('cmd').focus(); loop();
   }
   function clearLine(k, now) {
     S.cleared[k]++; S.tgt[k] += STEP[k];
@@ -319,17 +560,77 @@
 
   // ---------- game flow ----------
   let raf = null;
-  function show(id) { ['ov-title', 'ov-pause', 'ov-results'].forEach((o) => $(o).classList.toggle('hidden', o !== id)); }
+  function show(id) { ['ov-title', 'ov-pause', 'ov-results', 'ov-why', 'ov-station'].forEach((o) => $(o).classList.toggle('hidden', o !== id)); }
   function toTitle() {
-    S = fresh(); S.phase = 'title'; cancelAnimationFrame(raf);
-    $('cmd').value = ''; $('cmd').blur(); show('ov-title'); layout();
+    S = fresh(); S.phase = 'title'; cancelAnimationFrame(raf); $('ltrain').classList.add('hidden'); $('study').classList.add('hidden'); $('stage').classList.remove('learnmode', 'studying');
+    $('cmd').value = ''; $('cmd').blur(); show('ov-title'); clearWhyLine(); layout();
     ticker('Type any real command. Every new one adds a carriage to your train.');
-    const b = best(); $('t-best').textContent = b.score ? `Your best: ${b.score.toLocaleString()} points · ${b.cars} carriages` : 'Tip: just the command name is enough, like podman or oc.';
+    const b = best(); $('t-best').textContent = b.score ? `Your best: ${b.score.toLocaleString()} points · ${b.cars} carriages` : 'Tip: container, OpenShift and Ansible CLIs score the most.';
     AUD.music('title'); setTimeout(() => $('b-start').focus(), 50);
   }
-  function startGame() {
+  // ---------- learn mode: study the train, it leaves, rebuild it from memory ----------
+  function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  function reviewSet() {
+    const seen = [...S.hist.keys()], weak = shuffle(seen.filter((n) => !S.hist.get(n))), strong = shuffle(seen.filter((n) => S.hist.get(n)));
+    return weak.concat(strong).slice(0, REVIEW_N);
+  }
+  function study(k) {
+    const T = SEQ[k];
+    Object.assign(S, { phase: 'study', train: k, set: T.review ? reviewSet() : T.cmds.slice(), done: new Map(), cars: new Map(), queue: [], asked: 0, hot: null, list: [], typed: new Set() });
+    $('ltrain').classList.add('hidden'); $('ltrain').classList.remove('done');
+    if (T.review) return quiz(`Connecting train: ${S.set.length} commands from earlier trains, no study time. Their names are on the train below.`);
+    S.studyAt = performance.now();
+    show(null); clearWhyLine(); $('cmd').value = ''; $('cmd').blur();
+    $('s-kick').textContent = `Train ${trainNo(k)} of ${TRAINS.length} · ${T.name}`;
+    $('s-cars').innerHTML = T.cmds.map((n) => `<li class="car" data-l="${BANK[n][0]}"><b>${esc(n)}</b><span>${esc(jobOf(n))}</span><i></i></li>`).join('') +
+      '<li class="car" data-l="loco" aria-hidden="true"><b>$ exit 0</b><i></i></li>';
+    const st = $('study'); st.classList.remove('hidden', 'depart'); $('stage').classList.add('studying');
+    renderRows(false); renderSigns(); drawTrain(false); updateStudy();
+    ticker('Look at the train below. Remember what each command does.');
+    $('live').textContent = `Train ${trainNo(k)}: ${T.name}. ` + T.cmds.map((n) => `${n}: ${jobOf(n)}`).join(' ');
+    AUD.music('title'); setTimeout(() => { if (S.phase === 'study') $('b-ready').focus(); }, 60);
+    cancelAnimationFrame(raf);
+    const tick = () => { if (S.phase !== 'study') return; updateStudy(); if (performance.now() - S.studyAt >= STUDY_MS) return depart(); raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+  }
+  function updateStudy() { const left = Math.max(0, STUDY_MS - (performance.now() - S.studyAt)); $('s-bar').style.width = (left / STUDY_MS * 100) + '%'; $('s-left').textContent = Math.ceil(left / 1000) + ' s'; }
+  function depart() {
+    if (S.phase !== 'study') return;
+    S.phase = 'depart'; cancelAnimationFrame(raf); AUD.whistle();
+    const st = $('study'); st.classList.add('depart');
+    setTimeout(() => { st.classList.add('hidden'); quiz('The sentences are gone. Type the command on the train that does each job.'); }, motion() ? 700 : 0);
+  }
+  function quiz(msg) {
+    $('stage').classList.remove('studying'); $('study').classList.add('hidden'); show(null);
+    S.queue = shuffle(S.set).map((n) => ({ t: 0, a: [n], c: jobOf(n), learn: true }));
+    S.phase = 'play'; S.start = performance.now(); S.total = Infinity; S.remain = Infinity;
+    const lt = $('ltrain'); lt.classList.remove('hidden', 'done'); renderStrip();
+    renderRows(false); nextClue(performance.now());
+    ticker(msg);
+    AUD.music('play'); $('cmd').focus(); loop();
+  }
+  function station() {
+    S.phase = 'station'; S.trainsDone = trainNo(S.train); cancelAnimationFrame(raf); AUD.bell(); $('ltrain').classList.add('hidden');
+    const T = SEQ[S.train], first = S.set.filter((n) => S.done.get(n) === LEARN_PTS[0]).length, last = S.train + 1 >= SEQ.length;
+    $('st-kick').textContent = T.review ? 'Connecting train cleared · review' : `Train ${trainNo(S.train)} rebuilt · ${T.name}`;
+    $('st-sub').textContent = `${first} of ${S.set.length} on the first try · ${S.score.toLocaleString()} points so far`;
+    $('st-list').innerHTML = S.set.map((n) => li(n, BANK[n][0], `${S.done.get(n) === LEARN_PTS[0] ? '<em class="ok">✓ first try</em> ' : S.done.has(n) ? '<em>got it</em> ' : '<em>missed: learn this one</em> '}${esc(jobOf(n))} <small>Common form: <code>${esc(primaryForm(n))}</code></small>`)).join('');
+    const nx = SEQ[S.train + 1];
+    $('b-next').innerHTML = last ? 'See what you learned <kbd>Enter</kbd>' : nx.review ? 'Next: a connecting train to review <kbd>Enter</kbd>' : `Next train: ${esc(nx.name)} <kbd>Enter</kbd>`;
+    $('b-stend').classList.toggle('hidden', last);
+    S.stationAt = performance.now(); show('ov-station'); setTimeout(() => $('b-next').focus(), 60);
+  }
+  function nextTrain() {
+    if (S.phase !== 'station' || performance.now() - S.stationAt < 500) return;
+    if (S.train + 1 >= SEQ.length) return endGame(true);
+    S.all = (S.all || []).concat(S.list); study(S.train + 1);
+  }
+  function startGame(mode) {
     AUD.unlock();
-    S = fresh(); S.phase = 'count'; show(null); layout();
+    if (mode !== 'expert' && mode !== 'learn') mode = 'learn';
+    $('stage').classList.toggle('learnmode', mode === 'learn');
+    if (mode === 'learn') { S = fresh('learn'); S.firstStart = performance.now(); layout(); return study(0); }
+    S = fresh('expert'); S.phase = 'count'; show(null); clearWhyLine(); layout();
     const inp = $('cmd'); inp.value = ''; inp.focus();
     ticker('Get ready…'); AUD.music('play');
     const big = $('big'); let n = 3;
@@ -338,7 +639,7 @@
       if (n > 0) { big.textContent = n; AUD.tickTock(false); n--; setTimeout(step, 650); }
       else {
         big.textContent = 'GO!'; AUD.whistle(); setTimeout(() => { if (big.textContent === 'GO!') big.textContent = ''; }, 600);
-        S.phase = 'play'; S.start = performance.now(); S.remain = S.total; S.hotSince = S.start;
+        S.phase = 'play'; S.start = performance.now(); S.remain = S.total; S.hotSince = S.start; if (S.hot) S.used.add(S.hot);
         ticker('Go! Type a command and press Enter.'); loop();
       }
     };
@@ -353,12 +654,9 @@
       const sec = Math.ceil(S.remain / 1000);
       if (sec !== S.lastSec) { S.lastSec = sec; if (sec <= 10 && sec > 0) { AUD.tickTock(sec <= 3); AUD.music('urgent'); } else if (sec > 10) AUD.music('play'); }
       if (S.mult > 1 && now - S.lastHit > COMBO_GAP) { S.mult = 1; renderSigns(); $('fb').textContent = ''; }
-      if (S.hot && now - S.hotSince > HOT_EVERY) {
-        const was = S.hot; S.hot = pickHot(S.typed, S.hot); S.hotSince = now; renderSigns();
-        ticker(`Express answer was ${was} · ${BANK[was][1]}`);
-        const h = $('console').querySelector('.hot'); h.classList.remove('flip'); h.getBoundingClientRect(); h.classList.add('flip');
-      }
+      if (S.hot && now - S.hotSince > HOT_EVERY && S.remain > 0) return missExpress(now);
       $('hotbar').style.width = S.hot ? Math.max(0, 1 - (now - S.hotSince) / HOT_EVERY) * 100 + '%' : '0%';
+      renderClue(); // cheap: redraws only when the clue or its halfway hint changes
       updateClock();
       if (S.remain <= 0) return endGame();
       raf = requestAnimationFrame(t);
@@ -374,44 +672,91 @@
     const d = performance.now() - S.pausedAt; S.start += d; S.lastHit += d; S.hotSince += d; S.wind = null;
     S.phase = 'play'; show(null); AUD.music(S.remain <= 10000 ? 'urgent' : 'play'); $('cmd').focus(); loop();
   }
-  function endGame() {
+  // quitting mid-shift still ends on the teaching end screen
+  function quit() { if (S.phase === 'pause') { S.total = Math.max(0, S.pausedAt - S.start); S.quit = true; endGame(true); } else toTitle(); }
+  function endGame(quitting) {
+    $('ltrain').classList.add('hidden');
+    if (S.mode === 'learn') { S.list = (S.all || []).concat(S.phase === 'station' ? [] : S.list); S.all = []; S.total = performance.now() - (S.firstStart || S.start); }
     S.phase = 'over'; S.remain = 0; S.wind = null; $('big').classList.remove('bonus'); updateClock(); cancelAnimationFrame(raf);
     $('cmd').blur(); AUD.music('over'); AUD.bell();
-    $('big').textContent = 'EXIT 0'; ticker(`Shift over! ${S.list.length} carriages, ${S.score.toLocaleString()} points.`);
+    show(null); $('big').textContent = quitting ? '' : 'EXIT 0'; ticker(`Shift over! ${S.list.length} carriages, ${S.score.toLocaleString()} points.`);
     const b = best(), newBest = S.score > b.score;
     if (newBest) localStorage.setItem('exit0.best', S.score);
     if (S.list.length > b.cars) localStorage.setItem('exit0.bestCars', S.list.length);
-    setTimeout(() => { $('big').textContent = ''; results(newBest, b); }, 1400);
+    const run = S; setTimeout(() => { if (S !== run || S.phase !== 'over') return; $('big').textContent = ''; results(newBest, b); }, quitting ? 300 : 1400);
   }
+  // the end screen teaches, win or lose: what you can now do, every miss with the answer and where to read more, the next step
+  const li = (code, line, text) => `<li><code><i class="${line}"></i>${esc(code)}</code><span>${text}</span></li>`;
   function results(newBest, prev) {
     $('r-score').textContent = S.score.toLocaleString();
-    const nCleared = LINES.reduce((a, k) => a + S.cleared[k], 0);
-    $('r-kick').textContent = `Shift over · ${Math.round(S.total / 1000)} seconds` + (S.bonus ? ` (60 + ${Math.round(S.bonus / 1000)} earned)` : '');
-    $('r-sub').innerHTML = `${S.list.length} carriage${S.list.length === 1 ? '' : 's'} · ${nCleared} line${nCleared === 1 ? '' : 's'} cleared · ${S.expressHits} express${newBest && S.score ? '<span class="newbest">New best!</span>' : prev.score ? ` · best ${prev.score.toLocaleString()}` : ''}`;
+    $('r-sets').classList.toggle('hidden', S.mode === 'learn');
+    const nCleared = LINES.reduce((a, k) => a + S.cleared[k], 0), linesDone = LINES.filter((k) => S.cleared[k]), win = linesDone.length === 4;
+    const NICE = { lin: 'Linux', con: 'Containers', ocp: 'OpenShift', ans: 'Ansible' };
+    const left = LINES.filter((k) => !S.cleared[k]).map((k) => NICE[k]);
+    $('r-kick').textContent = (win ? 'Full timetable! Every line cleared' : `${S.quit ? 'Shift ended early' : 'Shift over'} · ${linesDone.length} of 4 lines cleared`) + ` · ${Math.round(S.total / 1000)} seconds` + (S.bonus ? ` (60 + ${Math.round(S.bonus / 1000)} earned)` : '');
+    if (S.mode === 'learn') $('r-kick').textContent = `${S.trainsDone === TRAINS.length ? 'Every train rebuilt!' : S.quit ? 'Ended early' : 'Learning run'} · ${S.trainsDone} of ${TRAINS.length} trains`;
+    $('r-kick').classList.toggle('win', S.mode === 'learn' ? S.trainsDone === TRAINS.length : win);
+    $('r-sub').innerHTML = (S.mode === 'learn' ? `${S.list.length} command${S.list.length === 1 ? '' : 's'} named · ${S.firstTry} on the first try` : `${S.list.length} carriage${S.list.length === 1 ? '' : 's'} · ${nCleared} line${nCleared === 1 ? '' : 's'} cleared · ${S.expressHits} express`) + `${newBest && S.score ? '<span class="newbest">New best!</span>' : prev.score ? ` · best ${prev.score.toLocaleString()}` : ''}` +
+      (win || S.mode === 'learn' ? '' : `<br><small>For the full timetable, clear ${left.length > 1 ? left.slice(0, -1).join(', ') + ' and ' + left[left.length - 1] : left[0]} too.</small>`);
     $('r-sets').innerHTML = LINES.map((k) => `<div class="${k}">${LINE_NAME[k]}<b>${S.counts[k]}</b><small>${S.cleared[k] ? '★'.repeat(Math.min(3, S.cleared[k])) + ' cleared' + (S.cleared[k] > 1 ? ' ×' + S.cleared[k] : '') : 'target ' + START_TGT[k]}</small></div>`).join('');
     const share = `$ exit 0 · ${S.score.toLocaleString()} pts · ${S.list.length} cars · ${Math.round(S.total / 1000)}s · 🟥${S.counts.lin} 🟩${S.counts.con} 🟦${S.counts.ocp} 🟨${S.counts.ans}`;
     $('r-share').textContent = share; $('b-copy').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(share); $('b-copy').textContent = 'Copied'; };
     $('b-copy').textContent = 'Copy';
-    $('r-list').innerHTML = S.list.length ? S.list.map((e) => `<li><code><i class="${e.express ? 'exp' : e.line}"></i>${e.name}</code><span>${e.desc}</span></li>`).join('') : '<li><span class="none">No carriages this time. Try ls, cd, podman or oc to get rolling.</span></li>';
-    const lines = ['con', 'ocp', 'ans', 'lin'], picks = [];
-    for (const ln of lines) { const opts = POOL.filter((c) => BANK[c][0] === ln && !S.typed.has(c)); if (opts.length) picks.push(opts[Math.floor(Math.random() * opts.length)]); if (picks.length === 3) break; }
-    $('r-next').innerHTML = picks.map((c) => `<li><code><i class="${BANK[c][0]}"></i>${c}</code><span>${BANK[c][1]}</span></li>`).join('');
+    // You can now…
+    const named = [...new Set(S.list.map((e) => e.name))], beyond = named.filter((n) => BANK[n][0] !== 'lin').length;
+    const formEx = S.list.find((e) => e.form);
+    $('r-can').innerHTML = [
+      named.length ? `Name ${named.length} command${named.length === 1 ? '' : 's'} for ${named.length === 1 ? 'its job' : 'their jobs'}${beyond ? `, ${beyond} of them for containers, OpenShift or Ansible` : ''}.`
+        : 'Name the four families of CLIs: Linux (systemctl), containers (podman), OpenShift (oc) and Ansible (ansible-playbook).',
+      formEx ? `Type the common form of ${S.forms} of them, like <code>${esc(showForm(formEx.form))}</code>.`
+        : 'Spot the common form of a command, like <code>podman run IMAGE</code> or <code>oc get pods</code> (each one is listed with your train).',
+      'Find help for any command: <code>man CMD</code>, <code>CMD --help</code>, <code>help CMD</code> for shell builtins, <code>ansible-doc MODULE</code> for Ansible modules.'
+    ].map((t) => `<li>${t}</li>`).join('');
+    // What you missed: each in a line, with the right answer, why, and where to read more
+    const miss = [];
+    S.missed.forEach((m) => {
+      const c = m.clue, a = c.a[0], answer = c.need ? `${a} ${showForm(c.need)}` : a;
+      const tag = m.second === 'solved' ? '<em class="ok">✓ got it on the second try</em>' : m.second === 'missed' ? '<em>missed twice: learn this one</em>' : '<em>the shift ended before its second try</em>';
+      miss.push(li(answer, BANK[a][0], `${tag} The job: ${esc(c.c)} <b>${esc(a)}:</b> ${esc(BANK[a][1])}. <small>Read: <code>${esc(helpFor(a))}</code></small>`));
+    });
+    S.shortMiss.forEach((w) => miss.push(li(primaryForm(w), BANK[w][0], `${esc(w)} on its own didn't count: names of one or two letters need their common form. <b>${esc(w)}:</b> ${esc(BANK[w][1])}. <small>Read: <code>${esc(helpFor(w))}</code></small>`)));
+    S.typos.forEach((t) => miss.push(li(t.meant, BANK[t.meant][0], `You typed <code>${esc(t.typed)}</code>. <b>${esc(t.meant)}:</b> ${esc(BANK[t.meant][1])}. <small>Read: <code>${esc(helpFor(t.meant))}</code></small>`)));
+    $('r-miss').innerHTML = miss.length ? miss.join('') : '<li><span class="none">Nothing missed this shift. The Express clues get harder (and pay more) the more you solve.</span></li>';
+    $('r-list').innerHTML = S.list.length ? S.list.map((e) => {
+      const f = e.form ? `<small>✓ you typed the form <code>${esc(showForm(e.form))}</code></small>` : `<small>common form: <code>${esc(primaryForm(e.name))}</code></small>`;
+      return li(e.name, e.express ? 'exp' : e.line, `${esc(e.desc)}. ${f}`);
+    }).join('') : '<li><span class="none">No carriages this time. Try pwd, podman, oc get pods or ansible-playbook to get rolling.</span></li>';
+    const picks = [];
+    for (const ln of ['con', 'ocp', 'ans', 'lin']) {
+      const opts = [...new Set(EXPRESS.map((e) => e.a[0]))].filter((c) => BANK[c][0] === ln && !S.typed.has(c) && !S.missed.some((m) => m.clue.a[0] === c));
+      if (opts.length) picks.push(opts[Math.floor(Math.random() * opts.length)]);
+      if (picks.length === 3) break;
+    }
+    $('r-next').innerHTML = picks.map((c) => li(primaryForm(c), BANK[c][0], `<b>${esc(c)}:</b> ${esc(BANK[c][1])}. <small>Read: <code>${esc(helpFor(c))}</code></small>`)).join('');
     S.phase = 'results'; S.resultsAt = performance.now(); show('ov-results'); $('b-again').focus();
   }
 
   // ---------- controls ----------
   $('console').addEventListener('submit', (e) => { e.preventDefault(); submit($('cmd').value); $('cmd').value = ''; });
-  $('b-start').addEventListener('click', startGame);
-  $('b-again').addEventListener('click', startGame);
+  $('b-start').addEventListener('click', () => startGame('learn'));
+  $('b-expert').addEventListener('click', () => startGame('expert'));
+  $('b-again').addEventListener('click', () => startGame(S.mode));
+  $('b-ready').addEventListener('click', depart);
+  $('b-next').addEventListener('click', nextTrain);
+  $('b-stend').addEventListener('click', () => { if (S.phase === 'station') endGame(true); });
   $('b-home').addEventListener('click', toTitle);
   $('b-resume').addEventListener('click', resume);
-  $('b-quit').addEventListener('click', toTitle);
+  $('b-quit').addEventListener('click', quit);
+  $('b-why').addEventListener('click', closeWhy);
   $('stage').addEventListener('pointerdown', () => { if (S.phase === 'play' || S.phase === 'count') setTimeout(() => $('cmd').focus(), 0); });
   addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if (S.phase === 'play') pause(); else if (S.phase === 'pause') resume(); e.preventDefault(); return; }
+    if (e.key === 'Escape') { if (S.phase === 'play') pause(); else if (S.phase === 'pause') resume(); else if (S.phase === 'why') closeWhy(); e.preventDefault(); return; }
+    if (e.key === 'Enter' && S.phase === 'why') { closeWhy(); e.preventDefault(); return; }
+    if (e.key === 'Enter' && S.phase === 'study') { depart(); e.preventDefault(); return; }
+    if (e.key === 'Enter' && S.phase === 'station' && document.activeElement !== $('b-stend')) { nextTrain(); e.preventDefault(); return; } // closeWhy keeps the WHY_GUARD; preventDefault stops a second click
     if (e.key === 'Enter') {
       if (S.phase === 'title' && document.activeElement && document.activeElement.tagName !== 'BUTTON') { startGame(); e.preventDefault(); }
-      else if (S.phase === 'results' && performance.now() - S.resultsAt > 900 && document.activeElement && document.activeElement.tagName !== 'BUTTON') { startGame(); e.preventDefault(); }
+      else if (S.phase === 'results' && performance.now() - S.resultsAt > 900 && document.activeElement && document.activeElement.tagName !== 'BUTTON') { startGame(S.mode); e.preventDefault(); }
     }
     if ((S.phase === 'play' || S.phase === 'count') && document.activeElement !== $('cmd') && e.key.length === 1) $('cmd').focus();
   });
@@ -442,5 +787,8 @@
   const firstTouch = () => { AUD.unlock(); if (S.phase === 'title') AUD.music('title'); removeEventListener('pointerdown', firstTouch); removeEventListener('keydown', firstTouch); };
   addEventListener('pointerdown', firstTouch); addEventListener('keydown', firstTouch);
   toTitle();
-  window.__exit0 = { submit, state: () => S, start: startGame, end: endGame };
+  // test hooks: skip(ms) moves the round clock on, as if that much time had passed
+  window.__exit0 = { submit, state: () => S, start: (m) => startGame(m || 'expert'), depart, nextTrain, trains: SEQ, jobOf, end: endGame, closeWhy, tier: () => tierNow(S), next: () => nextClue(performance.now()), render: () => { $('hot').dataset.c = '-'; renderSigns(); },
+    match: (raw) => { const p = parse(raw); return p && { name: p.name, form: matchForm(p) }; },
+    skip: (ms) => { S.start -= ms; S.hotSince -= ms; S.lastHit -= ms; } };
 })();

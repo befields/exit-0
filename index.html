@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>$ exit 0 · a 60-second command rush</title>
+<title>$ exit 0 · learn the commands, then race the rush</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="game.css">
 <script src="commands.js"></script>
@@ -42,7 +42,7 @@
     <span class="ps">$</span>
     <input id="cmd" aria-label="Type a command and press Enter" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="40">
     <span class="fb" id="fb" aria-hidden="true"></span>
-    <span class="hot"><small>NEXT EXPRESS ×2 <em id="hotlen"></em></small><span class="clue" id="hot"></span><i class="hotbar"><b id="hotbar"></b></i></span>
+    <span class="hot"><small><span id="hotlbl">NEXT EXPRESS ×2</span> <em id="hotlen"></em></small><span class="hotjob" id="hotjob">Type the tool for this job:</span><span class="clue" id="hot"></span><i class="hotbar"><b id="hotbar"></b></i></span>
   </form>
   <div class="abs hint" id="hint"><b>Enter</b> send &nbsp; <b>Esc</b> pause</div>
   <div class="abs big" id="big" aria-hidden="true"></div>
@@ -56,20 +56,39 @@
   <button id="b-motion" aria-label="Motion on or off"></button>
 </div>
 
+<section class="study hidden" id="study" aria-labelledby="s-kick">
+  <div class="shead"><p class="skick" id="s-kick">Train 1</p><h2>Look at the train. Remember what each command does.</h2><p class="ssub">Next, the sentences go blank and the names stay. You get each job back and type its command.</p></div>
+  <ol class="cars" id="s-cars"></ol>
+  <div class="sfoot"><span class="sbar"><b id="s-bar"></b></span><span class="sleft" id="s-left"></span><button class="go" id="b-ready">I'm ready <kbd>Enter</kbd></button></div>
+</section>
+
+<div class="ltrain hidden" id="ltrain" aria-hidden="true">
+  <div class="lside hidden" id="lt-side"><small>SIDING</small><div class="track" id="lt-siding"></div></div>
+  <div class="track main" id="lt-main"></div>
+</div>
 <!-- Title -->
 <div class="overlay" id="ov-title">
   <div class="panel">
     <img class="rhlogo" src="brand/logo-redhat-reverse.svg" alt="Red Hat" width="160" height="38">
     <div class="tlogo"><span class="flaps big-flaps" id="tlogo"></span></div>
-    <p class="tag">A 60-second command rush. <b>Build the longest train.</b></p>
+    <p class="tag">Learn the commands, then <b>name the right tool for the job.</b></p>
+    <div class="learn" id="t-learn">
+      <h2>You'll learn</h2>
+      <ul>
+        <li>Which command does which job, across Linux, containers, OpenShift and Ansible.</li>
+        <li>The common form of each one, like <code>podman run IMAGE</code> or <code>oc get pods</code>.</li>
+        <li>Where to read more: <code>man</code>, <code>--help</code> and <code>ansible-doc</code>.</li>
+      </ul>
+    </div>
     <ol class="how">
-      <li><span class="n">1</span><div><b>Type any real command, press Enter.</b> Linux, containers, OpenShift or Ansible: <code>ls</code>, <code>podman</code>, <code>oc</code>, <code>ansible-playbook</code>… Just the command name is enough.</div></li>
-      <li><span class="n">2</span><div><b>Each new command adds a carriage</b> to your train, and the board tells you what it does. No repeats.</div></li>
-      <li><span class="n">3</span><div><b>Hit a line's target for +10 seconds.</b> The Lines sign shows each target (Linux 5, the others 2). Mix in containers, OpenShift and Ansible to keep playing longer.</div></li>
-      <li><span class="n">4</span><div><b>Keep them coming</b> (one every 5 seconds) for a <span class="gold">multiplier up to ×4</span>. Work out the <span class="gold">Next Express</span> from its clue for double points.</div></li>
+      <li><span class="n">1</span><div><b>Study the train.</b> Each carriage is a command and what it does: <code>ls</code> lists the files in a folder. Take your time, then send it off.</div></li>
+      <li><span class="n">2</span><div><b>Empty the train.</b> The sentences go blank but the names stay on the train. The yellow box gives you one job at a time: type the command that does it, and that carriage departs.</div></li>
+      <li><span class="n">3</span><div><b>First try pays most.</b> A wrong pick costs points; two wrong picks or 20 seconds and the answer is shown, and that carriage waits on the siding for a second try.</div></li>
+      <li><span class="n">4</span><div><b>Eight trains,</b> from Linux basics to the deep cuts, with a connecting train after every second one that reviews earlier commands.</div></li>
     </ol>
     <div class="legend"><span><i class="lin"></i>Linux</span><span><i class="con"></i>Containers</span><span><i class="ocp"></i>OpenShift</span><span><i class="ans"></i>Ansible</span></div>
-    <button class="go" id="b-start">Start your 60 seconds <kbd>Enter</kbd></button>
+    <button class="go" id="b-start">Start learning <kbd>Enter</kbd></button>
+    <button class="ghost wide" id="b-expert">Expert rush: 60 seconds, type any command you know</button>
     <p class="best" id="t-best"></p>
   </div>
 </div>
@@ -78,8 +97,38 @@
 <div class="overlay hidden" id="ov-pause">
   <div class="panel small">
     <h2>Paused</h2>
+    <div class="phelp">
+      <p><b>Learning trains:</b> study the train and what each command does. Then the sentences go blank: the yellow box gives you a job, you type the command, and that carriage departs. First tries pay most; a missed one waits on the siding for a second try. Every second train is followed by a connecting train that reviews earlier commands.</p>
+      <p><b>Expert rush:</b> type a command for a job and press Enter. Each new one is a carriage. Names of one or two letters need their common form (<code>oc get pods</code>). The common form earns a bonus. Clear each line's target for +10 seconds; clear all four for the full timetable. The yellow Next Express box describes a job: type the tool that does it (the first letter shows halfway). Clues climb from everyday Linux to Red Hat tools, then common forms, then deep cuts.</p>
+      <p><b>You'll learn</b> which command does which job across Linux, containers, OpenShift and Ansible, its common form, and where to read more (<code>man</code>, <code>--help</code>, <code>ansible-doc</code>).</p>
+    </div>
     <button class="go" id="b-resume">Resume <kbd>Esc</kbd></button>
-    <button class="ghost" id="b-quit">Quit to title</button>
+    <button class="ghost" id="b-quit">End the shift and see what you learned</button>
+  </div>
+</div>
+
+<!-- Why: a missed Express clue. Play is paused until the player moves on. -->
+<div class="overlay hidden" id="ov-why" role="dialog" aria-modal="true" aria-labelledby="w-kick">
+  <div class="panel small why">
+    <h2 id="w-kick">Express missed</h2>
+    <p class="wjob"><small>THE JOB</small><span id="w-clue"></span></p>
+    <p class="wans"><small>THE ANSWER</small><code id="w-ans"></code></p>
+    <p id="w-desc"></p>
+    <p class="wform">Common form: <code id="w-form"></code> · Read more: <code id="w-help"></code></p>
+    <p class="wnext" id="w-next"></p>
+    <button class="go" id="b-why">Back to the rush <kbd>Enter</kbd></button>
+    <p class="wpaused">The clock is stopped.</p>
+  </div>
+</div>
+
+<!-- Station: a train rebuilt -->
+<div class="overlay hidden" id="ov-station" role="dialog" aria-modal="true" aria-labelledby="st-kick">
+  <div class="panel station">
+    <h2 id="st-kick">Train rebuilt</h2>
+    <p class="rsub" id="st-sub"></p>
+    <div class="rlists"><ul class="next" id="st-list"></ul></div>
+    <button class="go" id="b-next">Next train <kbd>Enter</kbd></button>
+    <button class="ghost wide" id="b-stend">End here and see what you learned</button>
   </div>
 </div>
 
@@ -97,10 +146,15 @@
         <div class="rbtns"><button class="go" id="b-again">Play again <kbd>Enter</kbd></button><button class="ghost" id="b-home">Title</button></div>
       </div>
       <div class="rlists">
-        <h3>Your train, and what each command does</h3>
+        <h3>You can now…</h3>
+        <ul id="r-can" class="can"></ul>
+        <h3>What you missed, and the right answer</h3>
+        <ul id="r-miss" class="next"></ul>
+        <h3>Your train, what each command does, and its common form</h3>
         <ul id="r-list"></ul>
         <h3>Worth knowing next</h3>
         <ul id="r-next" class="next"></ul>
+        <p class="rstep" id="r-step"><b>Next step:</b> <b>Command Quest</b>, the next game in the arcade, teaches how to use these commands with the right flags in a real terminal. Read more: <code>man CMD</code>, <code>CMD --help</code>, docs.redhat.com and docs.ansible.com.</p>
       </div>
     </div>
   </div>

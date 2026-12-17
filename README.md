@@ -1,10 +1,10 @@
 <div align="center">
 
-<a href="https://befields.github.io/arcade-remix/#play=exit-0"><img src="docs/screenshots/departures.webp" alt="$ exit 0 mid-round: the Command Departures board lists dnf, skopeo, helm and other commands, a ×4 combo, the station clock and a train of coloured carriages below" width="800"></a>
+<a href="https://befields.github.io/arcade-remix/#play=exit-0"><img src="docs/screenshots/departures.webp" alt="$ exit 0 mid-round: the Command Departures board lists ansible-navigator, oc, podman, systemctl and other commands, most marked FORM for their common form, a ×4 combo, an Express clue describing a job, the station clock and a train of coloured carriages below" width="800"></a>
 
 # $ exit 0
 
-**A 60-second command rush: type real commands, build the longest train.**
+**Learn which command does which job, one train at a time, then race the 60-second rush.**
 
 [![Play in your browser](https://img.shields.io/badge/play-in_your_browser-f0561d)](https://befields.github.io/arcade-remix/#play=exit-0)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
@@ -21,35 +21,50 @@
 
 ## What it is
 
-A 60-second command rush. Type real commands (Linux, containers, OpenShift and Ansible); each new one adds a carriage to your train, and the departure board tells you what it does. Clear a line's target for extra time, and crack the Express clue for double points.
+Learn the commands first: a train pulls in with a few commands and what each one does, leaves, and you rebuild it by naming the command for each job (Linux, containers, OpenShift and Ansible, eight trains from basics to deep cuts). Then try the Expert rush, a 60-second race: type real commands; each new one adds a carriage to your train, and the departure board tells you what it does and its common form. Clear a line's target for extra time, clear all four lines for the full timetable, and crack the Express clue (a job described, you name the tool) for multiplied points.
 
 Typing · Linux, Containers, OpenShift, Ansible · 1–2 minutes · 1 player · keyboard or touch.
 
 ## What you'll learn
 
-- Everyday Linux and RHEL commands: files, text, processes, services, networking, SELinux and more
-- The container CLIs: `podman`, `buildah`, `skopeo` and friends
-- The OpenShift and Kubernetes CLIs: `oc`, `kubectl`, `helm`, `tkn`, `virtctl` and more
-- The Ansible CLIs: `ansible-playbook`, `ansible-navigator`, `ansible-galaxy`, `ansible-vault` and more
-- What each one does: every command you type shows its one-line description on the board, and the results list your whole train with descriptions plus three commands worth knowing next
+- Which command does which job, across Linux, containers, OpenShift and Ansible.
+- The common form of each one, like `podman run IMAGE` or `oc get pods`.
+- Where to read more: `man`, `--help` and `ansible-doc`.
 
-The bank holds 222 commands (174 Linux, 10 Containers, 21 OpenShift, 17 Ansible). Descriptions were checked against Red Hat, Ansible and upstream docs in December 2026.
+The bank holds 222 commands (174 Linux, 10 Containers, 21 OpenShift, 17 Ansible), each with its one-line description and its common form, and 86 Express clues in four tiers. Every description, form and clue answer has its source in [`docs/facts.md`](docs/facts.md) (checked against man pages, `--help` output and Red Hat, Ansible and upstream docs, December 2026).
+
+Learning more about *how* to use these commands, flag by flag, is [Command Quest](https://github.com/befields/command-quest)'s job: the end screen points there as the next step.
 
 ## How to play
 
-Type a command and press `Enter`. Just the name is enough, like `podman` or `oc`. Each command you haven't used yet this round scores and adds a carriage; a repeat or an unknown word doesn't (close typos get a "Did you mean…?").
+The game has two modes: **Start learning** (the default, for anyone new to the commands) and **Expert rush** (60 seconds, type any command you know).
 
+### Learning trains
+
+1. **Study the train.** A train pulls in at the bottom of the screen. Each carriage is one command and one sentence on what it does (`ls`: Lists the files in a folder). Take up to 45 seconds, then press `Enter`.
+2. **Empty the train.** The sentences go blank, but every carriage keeps its name, at the bottom and on the departure board. The yellow box gives you one job at a time ("Type the command on the train that does this"); type the command. A right answer shows that carriage's sentence again and it departs, so the train gets shorter until only the engine is left, and then the engine leaves too.
+3. **First try pays most:** 100 points, 50 after a wrong pick, 25 on a second try, and each wrong pick costs 25 (the picked carriage jolts and the why line says what it really does). Two wrong picks or 20 seconds and a card shows the answer, what it does, its common form and where to read more; that carriage waits on the **siding** and couples back on at the end of the train for a second try. Guessing your way down the train scores far less than knowing.
+4. **Eight trains:** Linux basics, reading files, running a host, more Linux, containers and OpenShift, Ansible, RHEL admin, and the deep cuts. After trains 2, 4 and 6 a **connecting train** brings back 5 earlier commands, the ones you missed first, with no study time. After each train a station card reviews it (first try or missed, and each command's common form); go on to the next train or end and see what you learned.
+
+### Expert rush
+
+Type a command and press `Enter`. Each command you haven't used yet this round scores and adds a carriage.
+
+- **Points:** everyday Linux tools score 50, RHEL admin tools (systemctl, dnf, firewall-cmd, SELinux, storage…) 100, and container, OpenShift and Ansible CLIs 150.
+- **Common form:** type the command the way it is usually used (`tar -xzf FILE.tar.gz`, `podman run IMAGE`, `oc get pods`) for +100. Any argument values work. The bonus is for recall: a form the screen has already shown you earns no bonus.
+- **Short names:** a command name of one or two letters (`ls`, `oc`, `w`) only counts with an argument, so stray letters don't score by accident (an Express answer is the exception).
 - **Combo:** keep commands coming (one every 5 seconds) for a multiplier up to ×4.
-- **Line targets:** hit a line's target (Linux 5, the others 2, then stepping up) for +10 seconds, up to a 2-minute round. With the clock full, a cleared line gives +500 points instead.
-- **Next Express:** a clue describes a command; type it for double points. Unsolved clues are revealed after 15 seconds.
+- **Line targets:** hit a line's target (Linux 5, the others 2, then stepping up) for +10 seconds, up to a 2-minute round. Clear all four lines for the **full timetable**.
+- **Next Express:** the yellow box at the bottom describes a job ("Type the tool for this job"); type the tool for it. Tier 1 is everyday Linux (`systemctl`, `grep`, `ssh`…), shows the answer's length and pays ×2. After two first-try solves, tier 2 is common Red Hat tools (`oc`, `ansible-playbook`, `firewall-cmd`…) with no length hint (×3); after four, tier 3 asks for the tool *and* its common form (×4); after six, **deep cuts** for specialists (`roxctl`, `oc-mirror`, `leapp`…) pay ×5. Halfway through its time, every clue shows the answer's first letter.
+- **Mistakes teach:** a typo, a repeat or a bare short name gets a why line under the command field that stays until your next command scores. A missed Express stops the clock on a card with the job, the answer, what it does, its common form and where to read more. It comes back later in the same shift for a second try (and until then, its answer is saved for it).
 
-When the shift is over you get your score, carriages, lines cleared, a line to copy and share, and your best score (kept in the browser).
+When the shift is over (or you end it from the pause menu or a station card), the end screen shows what you can now do, every miss with the right answer and where to read more (`man CMD`, `CMD --help`, `help CMD` for shell builtins, `ansible-doc`), your train with each command's common form, three commands worth knowing next, and the next step: Command Quest.
 
 | Input | Does |
 | --- | --- |
 | Typing + `Enter` | Send a command |
-| `Esc` | Pause and resume |
-| `Enter` on the title or results | Start a round |
+| `Esc` | Pause (how to play and what you'll learn are on the pause card) and resume |
+| `Enter` on the title, the study train, a why card, a station card or the results | Start learning, send the train off, go on, or play again |
 | Touch | Tap the command field and type on the on-screen keyboard; every button is tappable |
 | Top-right buttons | Sound, day/night and motion |
 
@@ -59,8 +74,8 @@ Plays on laptops and desktops first; tablets and phones work too, in either orie
 
 <table>
   <tr>
-    <td><img src="docs/screenshots/light-mode.webp" alt="The day look: ten carriages on the train and the board announcing that the Linux line is cleared for +10 seconds"></td>
-    <td><img src="docs/screenshots/results.webp" alt="The results card: 3,700 points, the four lines, a share line, the train with what each command does and three commands worth knowing next"></td>
+    <td><img src="docs/screenshots/light-mode.webp" alt="The day look: ten carriages on the train and a +10 seconds flash as the OpenShift line is cleared"></td>
+    <td><img src="docs/screenshots/results.webp" alt="The end screen: the score and the four lines, You can now lines, what you missed with the right answer and where to read more, and the train with each command's common form"></td>
   </tr>
 </table>
 
@@ -83,7 +98,7 @@ Open `index.html` (or the one-file build `dist/exit-0.html`, which runs offline)
 
 ```bash
 node tools/build.mjs   # writes dist/exit-0.html (CSS, JS, fonts and logo inlined) and dist/exit-0-open.html
-npm ci && npm test     # plays both built editions in headless Chrome
+npm ci && npm test     # plays both built editions in headless Chrome: smoke test, then the learning tests
 ```
 
 The build fails if any external reference or unexpected URL is left in the page, or if the general edition still contains a logo. Edit the source files, never the files in `dist/`.
@@ -94,7 +109,8 @@ Every push and pull request runs on GitHub-hosted runners: **CI** rebuilds both 
 
 Plain HTML, CSS and JavaScript with no runtime dependencies (the only npm package, puppeteer-core, drives the browser test). The station, clock and train are SVG drawn by `game.js`; the music and sound effects are synthesized with Web Audio in `audio.js` (no audio files).
 
-- `commands.js`: the command bank (`BANK`: name → line and one-line description) and the Express clue pool. Descriptions were checked against Red Hat, Ansible and upstream docs in December 2026.
+- `commands.js`: the command bank (`BANK`: name → line and one-line description), each command's common forms (`FORMS`), the Express clues (`EXPRESS`, four tiers) and where to read more. Sources: `docs/facts.md`.
+- `tests/smoke.cjs` (loads, no network, scores) and `tests/learning.cjs` (the Arcade learning standard: scoring rules, the why card and comeback, the end screen after a loss or a quit, and a bot that follows on-screen prompts and must not win).
 - `game.js`: game logic and the SVG station scene. `audio.js`: the original Web Audio music and sound effects. `game.css`: styles.
 - `index.html`: the page; `tools/build.mjs` inlines everything into `dist/`.
 - `fonts/`: Red Hat Display, Text and Mono (SIL Open Font License 1.1). `brand/`: the official Red Hat logo, unaltered (see `brand/SOURCES.md`).
