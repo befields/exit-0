@@ -4,7 +4,7 @@
 
 # $ exit 0
 
-**A 60-second command rush: type real commands, build the longest train.**
+**Learn which command does which job, one train at a time, then race the 60-second rush.**
 
 [![Play in your browser](https://img.shields.io/badge/play-in_your_browser-f0561d)](https://befields.github.io/arcade-remix/#play=exit-0)
 [![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
@@ -21,7 +21,7 @@
 
 ## What it is
 
-A 60-second command rush. Type real commands (Linux, containers, OpenShift and Ansible); each new one adds a carriage to your train, and the departure board tells you what it does and its common form. Clear a line's target for extra time, clear all four lines for the full timetable, and crack the Express clue (a job described, you name the tool) for multiplied points.
+Learn the commands first: a train pulls in with a few commands and what each one does, leaves, and you rebuild it by naming the command for each job (Linux, containers, OpenShift and Ansible, eight trains from basics to deep cuts). Then try the Expert rush, a 60-second race: type real commands; each new one adds a carriage to your train, and the departure board tells you what it does and its common form. Clear a line's target for extra time, clear all four lines for the full timetable, and crack the Express clue (a job described, you name the tool) for multiplied points.
 
 Typing · Linux, Containers, OpenShift, Ansible · 1–2 minutes · 1 player · keyboard or touch.
 
@@ -37,6 +37,17 @@ Learning more about *how* to use these commands, flag by flag, is [Command Quest
 
 ## How to play
 
+The game has two modes: **Start learning** (the default, for anyone new to the commands) and **Expert rush** (60 seconds, type any command you know).
+
+### Learning trains
+
+1. **Study the train.** A train pulls in at the bottom of the screen. Each carriage is one command and one sentence on what it does (`ls`: Lists the files in a folder). Take up to 45 seconds, then press `Enter` to send it off.
+2. **Rebuild it.** The train leaves and its sentences go with it; the command names stay on the departure board. The yellow box gives you one job at a time ("Type the command from the board that does this"); type the command. Each right answer brings a carriage back.
+3. **First try pays most:** 100 points, 50 after a wrong pick, 25 on a second try. Two wrong picks or 20 seconds and a card shows the answer, what it does, its common form and where to read more; that question comes back at the end of the train. Guessing your way down the board scores far less than knowing.
+4. **Eight trains:** Linux basics, reading files, running a host, more Linux, containers and OpenShift, Ansible, RHEL admin, and the deep cuts. After each train a station card reviews it (first try or missed, and each command's common form); go on to the next train or end and see what you learned.
+
+### Expert rush
+
 Type a command and press `Enter`. Each command you haven't used yet this round scores and adds a carriage.
 
 - **Points:** everyday Linux tools score 50, RHEL admin tools (systemctl, dnf, firewall-cmd, SELinux, storage…) 100, and container, OpenShift and Ansible CLIs 150.
@@ -47,13 +58,13 @@ Type a command and press `Enter`. Each command you haven't used yet this round s
 - **Next Express:** the yellow box at the bottom describes a job ("Type the tool for this job"); type the tool for it. Tier 1 is everyday Linux (`systemctl`, `grep`, `ssh`…), shows the answer's length and pays ×2. After two first-try solves, tier 2 is common Red Hat tools (`oc`, `ansible-playbook`, `firewall-cmd`…) with no length hint (×3); after four, tier 3 asks for the tool *and* its common form (×4); after six, **deep cuts** for specialists (`roxctl`, `oc-mirror`, `leapp`…) pay ×5. Halfway through its time, every clue shows the answer's first letter.
 - **Mistakes teach:** a typo, a repeat or a bare short name gets a why line under the command field that stays until your next command scores. A missed Express stops the clock on a card with the job, the answer, what it does, its common form and where to read more. It comes back later in the same shift for a second try (and until then, its answer is saved for it).
 
-When the shift is over (or you end it from the pause menu), the end screen shows what you can now do, every miss with the right answer and where to read more (`man CMD`, `CMD --help`, `help CMD` for shell builtins, `ansible-doc`), your train with each command's common form, three commands worth knowing next, and the next step: Command Quest.
+When the shift is over (or you end it from the pause menu or a station card), the end screen shows what you can now do, every miss with the right answer and where to read more (`man CMD`, `CMD --help`, `help CMD` for shell builtins, `ansible-doc`), your train with each command's common form, three commands worth knowing next, and the next step: Command Quest.
 
 | Input | Does |
 | --- | --- |
 | Typing + `Enter` | Send a command |
 | `Esc` | Pause (how to play and what you'll learn are on the pause card) and resume |
-| `Enter` on the title, a why card or the results | Start a round, or go back to the rush |
+| `Enter` on the title, the study train, a why card, a station card or the results | Start learning, send the train off, go on, or play again |
 | Touch | Tap the command field and type on the on-screen keyboard; every button is tappable |
 | Top-right buttons | Sound, day/night and motion |
 

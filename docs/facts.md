@@ -255,6 +255,10 @@ Every command, one-liner, common form and Express clue the game shows, with wher
 | `molecule` | Ansible | tests Ansible roles, playbooks and collections | `molecule test`<br>`molecule create\|converge\|verify\|destroy` | https://github.com/ansible/molecule/tree/main/src/molecule/command |
 | `awx` | Ansible | the CLI for AWX, the upstream project of the automation controller | `awx job_templates list`<br>`awx job_templates launch` | https://github.com/ansible/awx/blob/devel/awxkit/awxkit/cli/docs/source/usage.rst · https://github.com/ansible/awx/blob/devel/awxkit/awxkit/cli/docs/source/authentication.rst |
 
+## Learning trains
+
+The eight learning trains (`TRAINS` in `game.js`) use commands from the table above. Each carriage's sentence is that command's Express clue below if it has one, otherwise its one-liner above, so every sentence the trains show and ask about is checked here.
+
 ## Express clues
 
 Each clue's answer and form come from the command rows above; the clue restates that command's job (for the everyday Linux tier, the one-liner checked against the man page). Clue claims about a product or a workflow were checked against the page listed for the answer.

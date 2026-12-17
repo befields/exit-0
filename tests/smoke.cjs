@@ -1,5 +1,5 @@
 // Headless smoke test for both built editions: the game loads with no errors,
-// makes no network requests, accepts real commands and scores them.
+// makes no network requests, accepts real commands and scores them (Expert rush).
 // Usage: node tests/smoke.cjs   (CHROME_PATH overrides /usr/bin/google-chrome)
 const path = require('path');
 const puppeteer = require('puppeteer-core');
@@ -18,7 +18,7 @@ async function check(browser, file) {
   await page.setViewport({ width: 1280, height: 800 });
   await page.goto('file://' + path.resolve(file));
   await sleep(800);
-  await page.click('#b-start');
+  await page.click('#b-expert'); // the 60-second rush; tests/learning.cjs covers learn mode
   await page.waitForFunction(() => document.getElementById('big').textContent === 'GO!', { timeout: 6000 }); // after the 3-2-1 countdown
   for (const cmd of ['ls', 'pwd', 'cat', 'podman ps']) {
     await page.type('#cmd', cmd);

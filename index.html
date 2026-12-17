@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>$ exit 0 · a 60-second command rush</title>
+<title>$ exit 0 · learn the commands, then race the rush</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="game.css">
 <script src="commands.js"></script>
@@ -56,12 +56,18 @@
   <button id="b-motion" aria-label="Motion on or off"></button>
 </div>
 
+<section class="study hidden" id="study" aria-labelledby="s-kick">
+  <div class="shead"><p class="skick" id="s-kick">Train 1</p><h2>Look at the train. Remember what each command does.</h2><p class="ssub">When it leaves, you get each job back and type its command. The names stay on the board.</p></div>
+  <ol class="cars" id="s-cars"></ol>
+  <div class="sfoot"><span class="sbar"><b id="s-bar"></b></span><span class="sleft" id="s-left"></span><button class="go" id="b-ready">I'm ready: send the train off <kbd>Enter</kbd></button></div>
+</section>
+
 <!-- Title -->
 <div class="overlay" id="ov-title">
   <div class="panel">
     <img class="rhlogo" src="brand/logo-redhat-reverse.svg" alt="Red Hat" width="160" height="38">
     <div class="tlogo"><span class="flaps big-flaps" id="tlogo"></span></div>
-    <p class="tag">A 60-second command rush. <b>Name the right tool for the job.</b></p>
+    <p class="tag">Learn the commands, then <b>name the right tool for the job.</b></p>
     <div class="learn" id="t-learn">
       <h2>You'll learn</h2>
       <ul>
@@ -71,13 +77,14 @@
       </ul>
     </div>
     <ol class="how">
-      <li><span class="n">1</span><div><b>Type a real command, press Enter.</b> Each new one adds a carriage and the board says what it does: <code>pwd</code>, <code>podman</code>, <code>ansible-playbook</code>… Names of one or two letters need their form: <code>ls -l</code>, <code>oc get pods</code>.</div></li>
-      <li><span class="n">2</span><div><b>Container, OpenShift and Ansible CLIs score most.</b> Type a command's common form (<code>systemctl status sshd</code>) for a <span class="gold">form bonus</span>.</div></li>
-      <li><span class="n">3</span><div><b>Hit a line's target for +10 seconds</b> (Linux 5, the others 2). Clear all four lines for the <span class="gold">full timetable</span>.</div></li>
-      <li><span class="n">4</span><div><b>Solve the Next Express:</b> the yellow box describes a job. Type the tool for it. It starts with everyday Linux; halfway through, you get the first letter. Harder clues pay more. Miss one and it comes back for a second try.</div></li>
+      <li><span class="n">1</span><div><b>Study the train.</b> Each carriage is a command and what it does: <code>ls</code> lists the files in a folder. Take your time, then send it off.</div></li>
+      <li><span class="n">2</span><div><b>Rebuild it.</b> The train leaves and its commands stay on the board. The yellow box gives you one job at a time: type the command that does it.</div></li>
+      <li><span class="n">3</span><div><b>First try pays most.</b> A wrong pick costs points; two wrong picks or 20 seconds and the answer is shown, then it comes back for a second try.</div></li>
+      <li><span class="n">4</span><div><b>Eight trains:</b> Linux basics first, then files, a running host, containers and OpenShift, Ansible, RHEL admin and the deep cuts.</div></li>
     </ol>
     <div class="legend"><span><i class="lin"></i>Linux</span><span><i class="con"></i>Containers</span><span><i class="ocp"></i>OpenShift</span><span><i class="ans"></i>Ansible</span></div>
-    <button class="go" id="b-start">Start your 60 seconds <kbd>Enter</kbd></button>
+    <button class="go" id="b-start">Start learning <kbd>Enter</kbd></button>
+    <button class="ghost wide" id="b-expert">Expert rush: 60 seconds, type any command you know</button>
     <p class="best" id="t-best"></p>
   </div>
 </div>
@@ -87,7 +94,8 @@
   <div class="panel small">
     <h2>Paused</h2>
     <div class="phelp">
-      <p><b>How to play:</b> type a command for a job and press Enter. Each new one is a carriage. Names of one or two letters need their common form (<code>oc get pods</code>). The common form earns a bonus. Clear each line's target for +10 seconds; clear all four for the full timetable. The yellow Next Express box describes a job: type the tool that does it (the first letter shows halfway). Clues climb from everyday Linux to Red Hat tools, then common forms, then deep cuts.</p>
+      <p><b>Learning trains:</b> study the train and what each command does. When it leaves, the yellow box gives you a job: type the command from the board that does it. First tries pay most; a missed one comes back for a second try.</p>
+      <p><b>Expert rush:</b> type a command for a job and press Enter. Each new one is a carriage. Names of one or two letters need their common form (<code>oc get pods</code>). The common form earns a bonus. Clear each line's target for +10 seconds; clear all four for the full timetable. The yellow Next Express box describes a job: type the tool that does it (the first letter shows halfway). Clues climb from everyday Linux to Red Hat tools, then common forms, then deep cuts.</p>
       <p><b>You'll learn</b> which command does which job across Linux, containers, OpenShift and Ansible, its common form, and where to read more (<code>man</code>, <code>--help</code>, <code>ansible-doc</code>).</p>
     </div>
     <button class="go" id="b-resume">Resume <kbd>Esc</kbd></button>
@@ -106,6 +114,17 @@
     <p class="wnext" id="w-next"></p>
     <button class="go" id="b-why">Back to the rush <kbd>Enter</kbd></button>
     <p class="wpaused">The clock is stopped.</p>
+  </div>
+</div>
+
+<!-- Station: a train rebuilt -->
+<div class="overlay hidden" id="ov-station" role="dialog" aria-modal="true" aria-labelledby="st-kick">
+  <div class="panel station">
+    <h2 id="st-kick">Train rebuilt</h2>
+    <p class="rsub" id="st-sub"></p>
+    <div class="rlists"><ul class="next" id="st-list"></ul></div>
+    <button class="go" id="b-next">Next train <kbd>Enter</kbd></button>
+    <button class="ghost wide" id="b-stend">End here and see what you learned</button>
   </div>
 </div>
 
