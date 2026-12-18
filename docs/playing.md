@@ -37,6 +37,8 @@ When the shift is over (or you end it from the pause menu or a station card), th
 
 Plays on laptops and desktops first; tablets and phones work too, in either orientation. Reduced-motion is respected.
 
+**Demo.** Leave the title alone for 20 seconds and the game plays itself, like an arcade cabinet: a scripted player races an Expert rush for about 35 seconds, typing real commands in their common forms and answering each Express clue, then the title comes back. A **DEMO** label shows while it runs. Any key, click, tap or gamepad button ends it at once and returns to the title (that press does nothing else). The demo is silent and saves nothing: no scores, best or settings. With reduced motion or Pause motion on, it never starts by itself.
+
 ## What's in the bank
 
 The bank holds 222 commands (174 Linux, 10 Containers, 21 OpenShift, 17 Ansible), each with its one-line description and its common form, and 86 Express clues in four tiers. Every description, form and clue answer has its source in [`docs/facts.md`](facts.md) (checked against man pages, `--help` output and Red Hat, Ansible and upstream docs, December 2026).

@@ -566,7 +566,8 @@
     $('cmd').value = ''; $('cmd').blur(); show('ov-title'); clearWhyLine(); layout();
     ticker('Type any real command. Every new one adds a carriage to your train.');
     const b = best(); $('t-best').textContent = b.score ? `Your best: ${b.score.toLocaleString()} points · ${b.cars} carriages` : 'Tip: container, OpenShift and Ansible CLIs score the most.';
-    AUD.music('title'); setTimeout(() => $('b-start').focus(), 50);
+    AUD.music('title'); setTimeout(() => { if (S.phase === 'title' && !DEMO.on) $('b-start').focus(); }, 50);
+    armIdle();
   }
   // ---------- learn mode: study the train, it leaves, rebuild it from memory ----------
   function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -625,13 +626,13 @@
     if (S.train + 1 >= SEQ.length) return endGame(true);
     S.all = (S.all || []).concat(S.list); study(S.train + 1);
   }
-  function startGame(mode) {
-    AUD.unlock();
+  function startGame(mode, demo) {
+    if (!demo) AUD.unlock(); // the attract demo never wakes the audio
     if (mode !== 'expert' && mode !== 'learn') mode = 'learn';
     $('stage').classList.toggle('learnmode', mode === 'learn');
     if (mode === 'learn') { S = fresh('learn'); S.firstStart = performance.now(); layout(); return study(0); }
-    S = fresh('expert'); S.phase = 'count'; show(null); clearWhyLine(); layout();
-    const inp = $('cmd'); inp.value = ''; inp.focus();
+    S = fresh('expert'); S.demo = !!demo; S.phase = 'count'; show(null); clearWhyLine(); layout();
+    const inp = $('cmd'); inp.value = ''; if (!demo) inp.focus();
     ticker('Get ready…'); AUD.music('play');
     const big = $('big'); let n = 3;
     const step = () => {
@@ -760,7 +761,7 @@
     }
     if ((S.phase === 'play' || S.phase === 'count') && document.activeElement !== $('cmd') && e.key.length === 1) $('cmd').focus();
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) return; if (DEMO.on) stopDemo(false); else pause(); });
 
   const ICON = {
     on: '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 8h3l4-3v10l-4-3H3z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6M15.5 4.5a7.5 7.5 0 0 1 0 11"/></svg>',
@@ -779,6 +780,129 @@
   $('b-motion').addEventListener('click', () => { root.dataset.motion = motion() ? 'off' : 'on'; localStorage.setItem('exit0.motion', root.dataset.motion); syncButtons(); refocus(); });
   addEventListener('resize', () => layout());
 
+  // ---------- attract demo ----------
+  // Idle on the title for 20 s and the game plays an Expert rush by itself: a scripted player types real commands
+  // at a human pace and answers each Express clue. Any key, click, tap or gamepad button ends it at once and
+  // returns to the title (that input does nothing else). ?demo=1 starts it at once and loops it (2 s of title
+  // between runs); &label=0 hides the DEMO label. The demo is silent and saves nothing.
+  const Q = new URLSearchParams(location.search);
+  const DEMO = { on: false, loop: Q.get('demo') === '1', label: Q.get('label') !== '0', run: 0, idle: null, end: null, swallow: 0, pads: '' };
+  const IDLE_MS = 20000, LOOP_MS = 2000, DEMO_MS = 38000;
+  // what the demo player types: each one a real command in its common form (made-up file and host names only)
+  const DEMO_CMDS = ['ls -la', 'oc get pods', 'systemctl status sshd', 'podman ps', 'grep -r error /var/log', 'ansible-playbook -i inventory site.yml',
+    'df -h', 'helm list', 'tar -xzf backup.tar.gz', 'ansible-galaxy collection list', 'journalctl -u sshd', 'buildah images', 'mkdir -p /srv/www',
+    'firewall-cmd --list-all', 'ansible-doc -l', 'free -h', 'kubectl get pods', 'ip addr', 'toolbox enter', 'tail -f /var/log/messages',
+    'ansible-vault encrypt vars.yml', 'git status', 'uname -r', 'dnf install httpd', 'skopeo inspect docker://example.com/app'];
+  // an Express answer that fits the clue's job (a clue not listed is answered with the tool's name alone)
+  const DEMO_NAME = { systemctl: 'systemctl status sshd', journalctl: 'journalctl -b', dnf: 'dnf install httpd', podman: 'podman ps',
+    timedatectl: 'timedatectl set-ntp true', rsync: 'rsync -av site/ backup/', ssh: 'ssh admin@web01.example.com', tar: 'tar -czf site.tar.gz site',
+    grep: 'grep error app.log', chmod: 'chmod +x deploy.sh', git: 'git status', find: 'find / -size +1G', chown: 'chown alice report.txt',
+    df: 'df -h', ps: 'ps aux', kill: 'kill 4242', curl: 'curl -L example.com', tail: 'tail -f /var/log/messages', useradd: 'useradd -m alice',
+    hostnamectl: 'hostnamectl hostname web01.example.com', ip: 'ip addr', oc: 'oc get pods', kubectl: 'kubectl get pods',
+    'ansible-playbook': 'ansible-playbook -i inventory site.yml', 'ansible-vault': 'ansible-vault encrypt vars.yml',
+    'firewall-cmd': 'firewall-cmd --add-service=http', 'subscription-manager': 'subscription-manager register', helm: 'helm install web ./web-chart',
+    'ansible-galaxy': 'ansible-galaxy install -r reqs.yml', buildah: 'buildah build -t web .', toolbox: 'toolbox enter',
+    'ansible-navigator': 'ansible-navigator run site.yml', 'ansible-lint': 'ansible-lint site.yml', 'ansible-doc': 'ansible-doc ansible.builtin.copy',
+    restorecon: 'restorecon -Rv /var/www', sos: 'sos report', ss: 'ss -tlnp' };
+  // tier 3 clues ask for the tool and its common form
+  const DEMO_NEED = { 'oc get pods|pod|po': 'oc get pods', 'oc logs': 'oc logs web-1', 'oc new-project': 'oc new-project demo',
+    'podman ps': 'podman ps', 'podman run': 'podman run ubi9/ubi', 'systemctl status': 'systemctl status sshd', 'journalctl -u': 'journalctl -u sshd',
+    'journalctl -f': 'journalctl -f', 'dnf install': 'dnf install httpd', 'ansible-playbook --check|-C': 'ansible-playbook --check site.yml',
+    'ansible-vault encrypt|create': 'ansible-vault encrypt vars.yml', 'ansible-galaxy collection install': 'ansible-galaxy collection install cisco.ios',
+    'ansible-navigator run': 'ansible-navigator run site.yml', 'tar -xf': 'tar -xzf release-1.4.tgz', 'ss -tl': 'ss -tlnp',
+    'skopeo inspect': 'skopeo inspect docker://example.com/app', 'firewall-cmd --add-service': 'firewall-cmd --add-service=https',
+    'rpm -qf': 'rpm -qf /etc/ssh/sshd_config', 'chmod +x|u+x|a+x|755|700|775': 'chmod +x deploy.sh', 'ssh-keygen -t': 'ssh-keygen -t ed25519',
+    'git clone': 'git clone git@example.com:team/app.git', 'helm install': 'helm install web ./web-chart', 'virtctl console': 'virtctl console vm1',
+    'bootc upgrade': 'bootc upgrade', 'subscription-manager register': 'subscription-manager register', 'argocd app sync': 'argocd app sync web' };
+  const demoAnswer = (c) => c.need ? DEMO_NEED[c.a[0] + ' ' + c.need] || c.a[0] : DEMO_NAME[c.a[0]] || c.a[0];
+  // test hook: every scripted line is a real command in its common form; every Express answer is right for its clue
+  function demoCheck() {
+    const bad = [];
+    for (const raw of DEMO_CMDS) { const p = parse(raw); if (!p || !BANK[p.name] || !matchForm(p)) bad.push('not a common form: ' + raw); }
+    for (const c of EXPRESS) {
+      const raw = demoAnswer(c), p = parse(raw);
+      if (!p || !c.a.includes(p.name) || (c.need && !matchTpl(p, p.name + ' ' + c.need))) bad.push(`wrong answer for "${c.c}": ${raw}`);
+    }
+    return bad;
+  }
+  const autoOK = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && motion(); // reduced motion or Pause motion: no idle demo
+  function armIdle() {
+    clearTimeout(DEMO.idle); DEMO.idle = null;
+    if (DEMO.on || S.phase !== 'title') return;
+    if (DEMO.loop) DEMO.idle = setTimeout(startDemo, LOOP_MS);
+    else if (autoOK()) DEMO.idle = setTimeout(startDemo, IDLE_MS);
+  }
+  function startDemo() {
+    if (DEMO.on || S.phase !== 'title' || document.hidden) return armIdle();
+    DEMO.on = true; const run = ++DEMO.run;
+    AUD.hush(true);
+    $('demotag').classList.toggle('hidden', !DEMO.label);
+    startGame('expert', true);
+    DEMO.end = setTimeout(() => { if (DEMO.run === run) stopDemo(false); }, DEMO_MS);
+    demoBot(run);
+  }
+  function stopDemo(byPlayer) {
+    if (!DEMO.on) return;
+    DEMO.on = false; DEMO.run++; clearTimeout(DEMO.end);
+    if (byPlayer) DEMO.loop = false; // a player took over: back to the normal 20 s idle
+    $('demotag').classList.add('hidden'); $('cmd').value = '';
+    AUD.hush(false);
+    toTitle();
+  }
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  async function demoBot(run) {
+    const alive = () => DEMO.on && DEMO.run === run;
+    while (alive() && S.phase === 'count') await wait(100);
+    await wait(rnd(600, 900));
+    let since = 1; // commands since the last Express answer
+    while (alive()) {
+      if (S.phase === 'why') { await wait(2400); if (alive()) closeWhy(); continue; } // not expected: the demo player answers in time
+      if (S.phase !== 'play') { await wait(200); continue; }
+      const c = S.hot, age = performance.now() - S.hotSince;
+      let text = null;
+      if (c && (since >= 2 || (since >= 1 && age > 2600) || age > 9000)) { text = demoAnswer(c); since = 0; }
+      else {
+        text = DEMO_CMDS.find((raw) => { const n = parse(raw).name; return !S.typed.has(n) && !S.reserved.has(n) && !(c && c.a.includes(n)); });
+        since++;
+        if (!text && c) { text = demoAnswer(c); since = 0; }
+      }
+      if (!text) { await wait(500); continue; }
+      const inp = $('cmd'); inp.value = '';
+      for (const ch of text) { // a quick, steady typist
+        if (!alive()) return;
+        inp.value += ch; inp.dispatchEvent(new Event('input', { bubbles: true }));
+        await wait(rnd(55, 125) + (ch === ' ' ? 70 : 0));
+      }
+      await wait(rnd(180, 320));
+      if (!alive() || S.phase !== 'play') continue;
+      $('console').requestSubmit(); // the same path as a player's Enter
+      await wait(rnd(500, 900));
+    }
+  }
+  // any key, click, tap or gamepad button ends the demo; that input does nothing else
+  function demoInput(e) {
+    if (!DEMO.on) {
+      if (performance.now() < DEMO.swallow && /^(click|keyup|pointerup|mouseup|touchend)$/.test(e.type)) { e.preventDefault(); e.stopImmediatePropagation(); }
+      else armIdle(); // any input on the title restarts the idle timer
+      return;
+    }
+    if (!/^(keydown|pointerdown|mousedown|touchstart)$/.test(e.type)) return;
+    if (!(e.type === 'keydown' && (e.ctrlKey || e.metaKey || e.altKey || /^F\d+$/.test(e.key)))) e.preventDefault();
+    e.stopImmediatePropagation();
+    DEMO.swallow = performance.now() + 700;
+    stopDemo(true);
+  }
+  ['keydown', 'keyup', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'wheel', 'pointermove']
+    .forEach((t) => addEventListener(t, demoInput, { capture: true, passive: false }));
+  setInterval(() => { // gamepads: a new button press counts as input
+    const pads = navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : [];
+    const now = pads.map((p) => p.buttons.map((b) => b.pressed ? 1 : 0).join('')).join('|');
+    const pressed = now.includes('1') && now !== DEMO.pads; DEMO.pads = now;
+    if (!pressed) return;
+    if (DEMO.on) stopDemo(true); else armIdle();
+  }, 120);
+
   // title logo
   $('tlogo').innerHTML = flap('$ EXIT 0', 8);
   const tl = $('tlogo').querySelectorAll('.f'); tl[0].classList.add('red'); tl[7].classList.add('zero');
@@ -790,5 +914,6 @@
   // test hooks: skip(ms) moves the round clock on, as if that much time had passed
   window.__exit0 = { submit, state: () => S, start: (m) => startGame(m || 'expert'), depart, nextTrain, trains: SEQ, jobOf, end: endGame, closeWhy, tier: () => tierNow(S), next: () => nextClue(performance.now()), render: () => { $('hot').dataset.c = '-'; renderSigns(); },
     match: (raw) => { const p = parse(raw); return p && { name: p.name, form: matchForm(p) }; },
-    skip: (ms) => { S.start -= ms; S.hotSince -= ms; S.lastHit -= ms; } };
+    skip: (ms) => { S.start -= ms; S.hotSince -= ms; S.lastHit -= ms; },
+    demo: { on: () => DEMO.on, start: () => startDemo(), stop: () => stopDemo(true), check: demoCheck, cmds: DEMO_CMDS } };
 })();
