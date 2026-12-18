@@ -38,6 +38,8 @@ The bank holds 222 commands and 86 Express clues, each with its source in [`docs
 
 **The goal:** empty every train with first-try answers (100 points each; guesses pay far less), and in the rush, build the longest train before the clock runs out. **Modes:** *Start learning* runs the eight trains with review trains in between; *Expert rush* is 60 seconds of any command you know, with line targets for extra time and Express clues for multiplied points. Every rule and score: [`docs/playing.md`](docs/playing.md).
 
+**Demo:** leave the title alone for 20 seconds and the game plays an Expert rush by itself for about 38 seconds, typing real commands and Express answers at human speed, then the title comes back. Any key, click, tap or gamepad button ends it (that press does nothing else). It saves nothing, makes no sound, and never starts by itself with reduced motion on (your system's setting, or Pause motion). `exit-0.html?demo=1` starts it after 2 seconds and loops it; `&label=0` hides the DEMO label.
+
 ## Screenshots
 
 <table>
