@@ -5,7 +5,8 @@
   "license": "Apache-2.0",
   "scripts": {
     "build": "node tools/build.mjs",
-    "test": "node tests/smoke.cjs && node tests/learning.cjs",
+    "test": "node tests/smoke.cjs && node tests/learning.cjs && node tests/demo.cjs",
+    "test:demo": "node tests/demo.cjs",
     "test:learning": "node tests/learning.cjs"
   },
   "devDependencies": {

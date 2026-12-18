@@ -311,3 +311,13 @@ button.ghost.wide { width: 100%; margin-top: 10px; min-height: 44px; font-size: 
 /* in portrait the sound / theme / motion buttons sit bottom right: keep the learn train and cards clear of them */
 @media (max-aspect-ratio: 9/10) { .ltrain, .study, .overlay { padding-bottom: calc(64px + env(safe-area-inset-bottom)); } }
 @media (max-aspect-ratio: 9/10) and (min-width: 601px) { .ltrain { padding-bottom: calc(10px + env(safe-area-inset-bottom)); padding-right: 150px; } }
+
+/* attract demo label: a departure-board plate, the same in day and night */
+.demotag { position: fixed; z-index: 70; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); pointer-events: none;
+  padding: 6px 14px 6px 8px; border-radius: 8px; background: #151515; border: 2px solid #ffcc17; color: #ffcc17;
+  font: 700 clamp(13px, 1.6vw, 17px) "Red Hat Mono", monospace; letter-spacing: .12em; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+.demotag b { display: inline-block; padding: 1px 6px; margin-right: 2px; border-radius: 4px; background: #ffcc17; color: #151515; }
+.demotag .tap { display: none; }
+@media (hover: none) and (pointer: coarse) { .demotag .key { display: none; } .demotag .tap { display: inline; } }
+@media (prefers-reduced-motion: no-preference) { :root[data-motion="on"] .demotag b { animation: demoblink 1.6s steps(2, jump-none) infinite; } }
+@keyframes demoblink { 50% { background: transparent; color: #ffcc17; } }

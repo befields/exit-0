@@ -9,6 +9,9 @@
   const CHORDS = [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]];
   const ROOTS = [45, 41, 48, 43];
   A.muted = localStorage.getItem('exit0.muted') === '1';
+  // hush: the attract demo plays silently; it changes nothing that is saved
+  let hushed = false; A.hushed = false;
+  A.hush = function (v) { hushed = !!v; A.hushed = hushed; if (master) master.gain.setTargetAtTime(hushed || A.muted ? 0 : 0.8, ctx.currentTime, 0.05); };
 
   function init() {
     if (ctx) return;
@@ -71,6 +74,7 @@
 
   A.unlock = function () { init(); if (ctx.state === 'suspended') ctx.resume(); };
   A.music = function (m) {
+    if (hushed) return;
     A.unlock();
     if (m === mode) return;
     const fresh = mode === 'off';
@@ -80,31 +84,31 @@
   };
   A.setMuted = function (v) {
     A.muted = v; localStorage.setItem('exit0.muted', v ? '1' : '0');
-    if (master) master.gain.setTargetAtTime(v ? 0 : 0.8, ctx.currentTime, 0.05);
+    if (master) master.gain.setTargetAtTime(v || hushed ? 0 : 0.8, ctx.currentTime, 0.05);
   };
 
   // ---------- sound effects ----------
   const now = () => ctx.currentTime + 0.005;
   A.hit = function (mult) {
-    if (!ctx) return; const t = now(), base = 76 + Math.min(mult, 4) * 2;
+    if (!ctx || hushed) return; const t = now(), base = 76 + Math.min(mult, 4) * 2;
     tone(t, mtof(base), 0.07, { type: 'square', gain: 0.18, out: sfxBus });
     tone(t + 0.06, mtof(base + 7), 0.12, { type: 'square', gain: 0.16, out: sfxBus });
   };
   A.express = function () {
-    if (!ctx) return; const t = now();
+    if (!ctx || hushed) return; const t = now();
     [72, 76, 79, 84, 88].forEach((n, i) => tone(t + i * 0.055, mtof(n), 0.14, { type: 'square', gain: 0.14, out: sfxBus }));
     noise(t, 0.4, { gain: 0.08, hp: 6000, out: sfxBus });
   };
   A.miss = function () {
-    if (!ctx) return; const t = now();
+    if (!ctx || hushed) return; const t = now();
     tone(t, 110, 0.2, { type: 'sawtooth', gain: 0.22, cutoff: 600, out: sfxBus });
     tone(t, 104, 0.2, { type: 'sawtooth', gain: 0.18, cutoff: 600, out: sfxBus });
   };
-  A.dup = function () { if (!ctx) return; tone(now(), 330, 0.09, { type: 'triangle', gain: 0.2, out: sfxBus }); };
-  A.clack = function () { if (!ctx) return; noise(now(), 0.018, { gain: 0.16, hp: 2500, out: sfxBus }); };
-  A.tickTock = function (hi) { if (!ctx) return; tone(now(), hi ? 1568 : 1175, 0.04, { type: 'sine', gain: 0.22, out: sfxBus }); };
+  A.dup = function () { if (!ctx || hushed) return; tone(now(), 330, 0.09, { type: 'triangle', gain: 0.2, out: sfxBus }); };
+  A.clack = function () { if (!ctx || hushed) return; noise(now(), 0.018, { gain: 0.16, hp: 2500, out: sfxBus }); };
+  A.tickTock = function (hi) { if (!ctx || hushed) return; tone(now(), hi ? 1568 : 1175, 0.04, { type: 'sine', gain: 0.22, out: sfxBus }); };
   A.whistle = function () {
-    if (!ctx) return; const t = now();
+    if (!ctx || hushed) return; const t = now();
     [740, 932].forEach((f) => {
       const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f;
       const lfo = ctx.createOscillator(); lfo.frequency.value = 6; const lg = ctx.createGain(); lg.gain.value = 8; lfo.connect(lg); lg.connect(o.frequency);
@@ -113,7 +117,7 @@
     });
   };
   A.bell = function () {
-    if (!ctx) return; const t = now();
+    if (!ctx || hushed) return; const t = now();
     [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(t + i * 0.09, f, 1.4, { type: 'sine', gain: 0.16, attack: 0.005, release: 1.2, out: sfxBus }));
   };
   window.ExitAudio = A;
