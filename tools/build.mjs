@@ -15,6 +15,11 @@ let html = rd('index.html')
   .replace('<link rel="stylesheet" href="game.css">', () => `<style>\n${css}\n</style>`)
   .replace(/<script src="([\w.]+\.js)"><\/script>/g, (_, f) => `<script>\n${safeJS(rd(f))}\n</script>`)
   .replace(/src="(brand\/[\w.-]+\.svg)"/g, (_, f) => `src="${uri(f, 'image/svg+xml')}"`);
+// The built file needs nothing from the network, so its Content-Security-Policy allows only what is inlined.
+// (Not in index.html itself: the source version loads game.css and the scripts as separate files.)
+const CSP = `default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'`;
+if (!html.includes('<meta charset="utf-8">')) throw new Error('index.html: <meta charset="utf-8"> not found for the CSP');
+html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${CSP}">`);
 
 const left = html.match(/(?:src|href)="(?!data:|#)[^"]+"|url\((?!data:|#)[^)]+\)/g);
 if (left) throw new Error('external references left: ' + left.join(', '));

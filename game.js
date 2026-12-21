@@ -37,9 +37,12 @@
   const jobOf = (n) => { const e = EXPRESS.find((x) => !x.need && x.a[0] === n); const d = BANK[n][1]; return e ? e.c : d[0].toUpperCase() + d.slice(1) + '.'; };
 
   // ---------- settings ----------
+  // storage can throw (blocked cookies, some private modes): the game must still start, it just won't remember
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, String(v)); } catch { /* not saved */ } } };
   const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  root.dataset.theme = localStorage.getItem('exit0.theme') || 'dark';
-  root.dataset.motion = localStorage.getItem('exit0.motion') || (prefersReduced ? 'off' : 'on');
+  root.dataset.theme = store.get('exit0.theme') === 'light' ? 'light' : 'dark';
+  const savedMotion = store.get('exit0.motion');
+  root.dataset.motion = savedMotion === 'on' || savedMotion === 'off' ? savedMotion : (prefersReduced ? 'off' : 'on');
   const motion = () => root.dataset.motion === 'on';
 
   // ---------- state ----------
@@ -112,7 +115,9 @@
     return true;
   }
   const matchForm = (p) => (FORMS[p.name] || []).find((f) => matchTpl(p, f)) || null;
-  const best = () => ({ score: +localStorage.getItem('exit0.best') || 0, cars: +localStorage.getItem('exit0.bestCars') || 0 });
+  // saved bests must be whole, non-negative numbers; anything else (hand-edited, corrupt) counts as 0
+  const savedInt = (k) => { const n = Number(store.get(k)); return Number.isSafeInteger(n) && n >= 0 ? n : 0; };
+  const best = () => ({ score: savedInt('exit0.best'), cars: savedInt('exit0.bestCars') });
 
   // ---------- flaps ----------
   const tileHTML = (ch, cls = '') => `<span class="f ${cls}">${ch === ' ' ? '&nbsp;' : ch}</span>`;
@@ -491,7 +496,7 @@
       S.hotRedo = false; S.wrong = 0;
       S.hot = S.queue.shift() || null;
       if (S.hot) { S.hotRedo = !!S.hot.redo; if (!S.hot.redo) S.asked++; else { S.cars.set(S.hot.a[0], 'wait'); renderStrip(S.hot.a[0]); renderRows(false); } S.hotSince = now; renderSigns(); const h = $('console').querySelector('.hot'); h.classList.remove('flip'); h.getBoundingClientRect(); h.classList.add('flip'); }
-      else { renderSigns(); setTimeout(() => { if (S.hot || S.phase !== 'play') return; $('ltrain').classList.add('done'); AUD.whistle(); }, motion() ? 950 : 0); setTimeout(() => { if (S.mode === 'learn' && S.phase === 'play' && !S.hot) station(); }, motion() ? 2000 : 900); }
+      else trainComplete();
       return;
     }
     S.hotRedo = false;
@@ -499,6 +504,14 @@
     else { S.hot = pickClue(S, S.hot); if (S.hot) S.used.add(S.hot); S.sinceMiss++; }
     S.hotSince = now; renderSigns();
     const h = $('console').querySelector('.hot'); h.classList.remove('flip'); h.getBoundingClientRect(); h.classList.add('flip');
+  }
+  // the last answer of a learn train: the train leaves, then the station. Pausing in between must not strand it,
+  // so resume() calls this again; the run check keeps an old timer from acting on a newer game.
+  function trainComplete() {
+    renderSigns();
+    const run = S, live = () => S === run && S.mode === 'learn' && S.phase === 'play' && !S.hot;
+    setTimeout(() => { if (!live()) return; $('ltrain').classList.add('done'); AUD.whistle(); }, motion() ? 950 : 0);
+    setTimeout(() => { if (live()) station(); }, motion() ? 2000 : 900);
   }
   // a missed Express clue: play stops on a card that says what the answer was and why, until the player moves on
   function missExpress(now) {
@@ -672,18 +685,21 @@
     if (S.phase !== 'pause') return;
     const d = performance.now() - S.pausedAt; S.start += d; S.lastHit += d; S.hotSince += d; S.wind = null;
     S.phase = 'play'; show(null); AUD.music(S.remain <= 10000 ? 'urgent' : 'play'); $('cmd').focus(); loop();
+    if (S.mode === 'learn' && !S.hot && !S.queue.length) trainComplete(); // paused right after the last answer
   }
   // quitting mid-shift still ends on the teaching end screen
   function quit() { if (S.phase === 'pause') { S.total = Math.max(0, S.pausedAt - S.start); S.quit = true; endGame(true); } else toTitle(); }
   function endGame(quitting) {
     $('ltrain').classList.add('hidden');
-    if (S.mode === 'learn') { S.list = (S.all || []).concat(S.phase === 'station' ? [] : S.list); S.all = []; S.total = performance.now() - (S.firstStart || S.start); }
+    // the current train's carriages are only added to S.all when moving on to the next train, so add them here too
+    // (the last train ends from its station, and used to be left out of the results)
+    if (S.mode === 'learn') { S.list = (S.all || []).concat(S.list); S.all = []; S.total = performance.now() - (S.firstStart || S.start); }
     S.phase = 'over'; S.remain = 0; S.wind = null; $('big').classList.remove('bonus'); updateClock(); cancelAnimationFrame(raf);
     $('cmd').blur(); AUD.music('over'); AUD.bell();
     show(null); $('big').textContent = quitting ? '' : 'EXIT 0'; ticker(`Shift over! ${S.list.length} carriages, ${S.score.toLocaleString()} points.`);
     const b = best(), newBest = S.score > b.score;
-    if (newBest) localStorage.setItem('exit0.best', S.score);
-    if (S.list.length > b.cars) localStorage.setItem('exit0.bestCars', S.list.length);
+    if (newBest) store.set('exit0.best', S.score);
+    if (S.list.length > b.cars) store.set('exit0.bestCars', S.list.length);
     const run = S; setTimeout(() => { if (S !== run || S.phase !== 'over') return; $('big').textContent = ''; results(newBest, b); }, quitting ? 300 : 1400);
   }
   // the end screen teaches, win or lose: what you can now do, every miss with the answer and where to read more, the next step
@@ -776,8 +792,8 @@
   }
   const refocus = () => { if (S.phase === 'play') $('cmd').focus(); };
   $('b-sound').addEventListener('click', () => { AUD.unlock(); AUD.setMuted(!AUD.muted); syncButtons(); refocus(); });
-  $('b-theme').addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; localStorage.setItem('exit0.theme', root.dataset.theme); syncButtons(); layout(); refocus(); });
-  $('b-motion').addEventListener('click', () => { root.dataset.motion = motion() ? 'off' : 'on'; localStorage.setItem('exit0.motion', root.dataset.motion); syncButtons(); refocus(); });
+  $('b-theme').addEventListener('click', () => { root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('exit0.theme', root.dataset.theme); syncButtons(); layout(); refocus(); });
+  $('b-motion').addEventListener('click', () => { root.dataset.motion = motion() ? 'off' : 'on'; store.set('exit0.motion', root.dataset.motion); syncButtons(); refocus(); });
   addEventListener('resize', () => layout());
 
   // ---------- attract demo ----------

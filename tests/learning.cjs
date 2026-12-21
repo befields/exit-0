@@ -282,6 +282,30 @@ async function learn(page, tag) {
   ok(T0.filter((n) => n !== missedOne).every((n) => r.list.includes(n)) && /common form/.test(r.list), `${tag}: the end screen lists the commands named, with their common form`);
   ok(r.miss.includes(missedOne), `${tag}: the end screen lists what was missed`);
 }
+// audit fixes: pausing right after a train's last answer must not strand it, and the train that ends the game
+// from its station is counted on the end screen
+async function trainEnd(page, tag) {
+  await page.goto(page.url()); await sleep(400);
+  await learnStart(page);
+  await learnGo(page);
+  for (let i = 0; i < 20; i++) {
+    const L = await learnState(page);
+    if (L.phase !== 'play' || !L.hot) break;
+    await type(page, L.hot);
+  }
+  ok(await st(page, () => { const S = window.__exit0.state(); return S.phase === 'play' && !S.hot; }), `${tag}: (train end) every answer given`);
+  await page.keyboard.press('Escape'); // pause in the gap before the station card
+  ok((await learnState(page)).phase === 'pause', `${tag}: (train end) Esc pauses right after the last answer`);
+  await sleep(2600); // longer than the gap: the old timers fire while paused
+  await page.keyboard.press('Escape');
+  const reached = await page.waitForFunction(() => window.__exit0.state().phase === 'station', { timeout: 4000 }).then(() => true, () => false);
+  ok(reached, `${tag}: (train end) after resuming, the train still reaches its station`);
+  if (!reached) return;
+  const n = (await learnState(page)).cars;
+  await page.evaluate(() => window.__exit0.end(true));
+  await page.waitForFunction(() => window.__exit0.state().phase === 'over', { timeout: 3000 });
+  ok(n > 0 && (await learnState(page)).cars === n, `${tag}: (train end) ending at the station keeps that train's ${n} carriages in the results (got ${(await learnState(page)).cars})`);
+}
 // a guesser types board commands in order; someone who studied answers first time
 // after train 2 a connecting train reviews earlier commands, weakest first, with no study time
 async function connecting(page, tag) {
@@ -431,6 +455,7 @@ async function forms(page, tag) {
       const bot = await promptFollower(page, tag);
       await knower(page, tag, bot);
       await learn(page, tag);
+      await trainEnd(page, tag);
       await learnGuess(page, tag);
       await connecting(page, tag);
       ok(!errors.length, `${tag}: page errors: ${errors.join(' | ')}`);
