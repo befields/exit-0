@@ -95,10 +95,10 @@ svg.hall { position: absolute; inset: 0; width: 100%; height: 100%; }
 .console input::placeholder { color: #555; }
 .console .fb { font: 800 22px "Red Hat Display"; color: var(--gold); white-space: nowrap; }
 .console .hot { flex: none; width: 420px; display: grid; gap: 4px; text-align: left; padding: 8px 12px 9px; border-radius: 10px; background: linear-gradient(#2a2208, #171204); box-shadow: inset 0 0 0 2px #6b5410, 0 0 18px rgba(255,190,0,.25); }
-.console .hot small { display: flex; justify-content: space-between; gap: 8px; font: 800 11px "Red Hat Text"; letter-spacing: .2em; color: #ffdd77; white-space: nowrap; }
-.console .hot small em { font: 700 12px "Red Hat Mono"; font-style: normal; letter-spacing: .12em; color: #ffcc17; }
-.console .hot .hotjob { font: 600 11px "Red Hat Text"; color: #e8c766; margin-bottom: -3px; }
-.console .hot .clue { font: 600 14px/1.25 "Red Hat Text"; color: #fff3cc; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
+.console .hot small { display: flex; justify-content: space-between; gap: 8px; font: 800 14px "Red Hat Text"; letter-spacing: .2em; color: #ffdd77; white-space: nowrap; }
+.console .hot small em { font: 700 14px "Red Hat Mono"; font-style: normal; letter-spacing: .12em; color: #ffcc17; }
+.console .hot .hotjob { font: 600 14px "Red Hat Text"; color: #e8c766; margin-bottom: -3px; }
+.console .hot .clue { font: 600 17px/1.25 "Red Hat Text"; color: #fff3cc; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; min-height: 2.6em; }
 .console .hotbar { display: block; height: 3px; border-radius: 2px; background: #3a2e0a; overflow: hidden; }
 .console .hotbar b { display: block; height: 100%; width: 100%; background: #ffcc17; }
 .console .hot.flip { animation: flip .5s; }
